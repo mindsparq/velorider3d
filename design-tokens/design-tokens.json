@@ -1,0 +1,79 @@
+{
+  "$comment": "VeloRider3D — W3C DTCG 3-layer design tokens. Zero-slop motorsport telemetry aesthetic.",
+  "primitive": {
+    "color": {
+      "carbon-950": { "$type": "color", "$value": "oklch(14% 0.012 245)" },
+      "carbon-900": { "$type": "color", "$value": "oklch(18% 0.014 245)" },
+      "carbon-800": { "$type": "color", "$value": "oklch(24% 0.016 245)" },
+      "carbon-700": { "$type": "color", "$value": "oklch(34% 0.018 245)" },
+      "steel-400":  { "$type": "color", "$value": "oklch(72% 0.012 245)" },
+      "chalk-50":   { "$type": "color", "$value": "oklch(96% 0.008 245)" },
+      "amber-400":  { "$type": "color", "$value": "oklch(78% 0.17 72)" },
+      "amber-500":  { "$type": "color", "$value": "oklch(70% 0.18 66)" },
+      "cyan-400":   { "$type": "color", "$value": "oklch(76% 0.14 215)" },
+      "crimson-500":{ "$type": "color", "$value": "oklch(62% 0.22 26)" },
+      "green-400":  { "$type": "color", "$value": "oklch(74% 0.16 150)" }
+    },
+    "font": {
+      "display": { "$type": "fontFamily", "$value": ["Chakra Petch", "Space Grotesk", "system-ui", "sans-serif"] },
+      "body":    { "$type": "fontFamily", "$value": ["IBM Plex Sans", "Mukta", "system-ui", "sans-serif"] },
+      "nepali":  { "$type": "fontFamily", "$value": ["Mukta", "Noto Sans Devanagari", "system-ui", "sans-serif"] },
+      "mono":    { "$type": "fontFamily", "$value": ["JetBrains Mono", "ui-monospace", "monospace"] }
+    },
+    "space": {
+      "1": { "$type": "dimension", "$value": "4px" },
+      "2": { "$type": "dimension", "$value": "8px" },
+      "3": { "$type": "dimension", "$value": "12px" },
+      "4": { "$type": "dimension", "$value": "16px" },
+      "6": { "$type": "dimension", "$value": "24px" },
+      "8": { "$type": "dimension", "$value": "32px" }
+    },
+    "radius": {
+      "sm":   { "$type": "dimension", "$value": "4px" },
+      "md":   { "$type": "dimension", "$value": "8px" },
+      "lg":   { "$type": "dimension", "$value": "16px" },
+      "pill": { "$type": "dimension", "$value": "999px" }
+    },
+    "duration": {
+      "micro":  { "$type": "duration", "$value": "100ms" },
+      "small":  { "$type": "duration", "$value": "180ms" },
+      "medium": { "$type": "duration", "$value": "260ms" }
+    }
+  },
+  "semantic": {
+    "dark": {
+      "bg":           "{primitive.color.carbon-950}",
+      "surface":      "{primitive.color.carbon-900}",
+      "surface-elev": "{primitive.color.carbon-800}",
+      "border":       "{primitive.color.carbon-700}",
+      "text":         "{primitive.color.chalk-50}",
+      "text-muted":   "{primitive.color.steel-400}",
+      "accent":       "{primitive.color.amber-400}",
+      "info":         "{primitive.color.cyan-400}",
+      "danger":       "{primitive.color.crimson-500}",
+      "success":      "{primitive.color.green-400}"
+    },
+    "high-contrast": {
+      "bg":           "#000000",
+      "surface":      "#000000",
+      "surface-elev": "#111111",
+      "border":       "#FFFFFF",
+      "text":         "#FFFFFF",
+      "text-muted":   "#FFFFFF",
+      "accent":       "#FFD400",
+      "info":         "#00E5FF",
+      "danger":       "#FF4D4D",
+      "success":      "#00E676"
+    }
+  },
+  "typography": {
+    "scale-ratio": 1.2,
+    "base-px": 16,
+    "line-height": {
+      "display": 1.05,
+      "body-en": 1.5,
+      "body-ne": 1.65,
+      "mono": 1.2
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "velorider-3d",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clean-room 3D action motorcycle racer: sweeping curves, procedural audio, dynamic weather, 12 bikes, 52 career missions, Road Riot mode with hostile drones, energy blaster, pickups, ramps and pedestrian-safe crosswalks, English/Nepali UI, and 60 FPS budget-PC presets.",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "tsx --test tests/*.test.ts",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/three": "^0.172.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

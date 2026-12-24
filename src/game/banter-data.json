@@ -1,0 +1,152 @@
+{
+  "lines": [
+    { "id": "r_start_1", "speaker": "rider", "text": "Let's ride! Woo hoo!" },
+    { "id": "r_start_2", "speaker": "rider", "text": "Engine hot, ego hotter! Move over, road!" },
+    { "id": "r_start_3", "speaker": "rider", "text": "Another day, another race. Let's go!" },
+
+    { "id": "r_argue_1", "speaker": "rider", "text": "Hey! You flying tin can! Stop laughing!" },
+    { "id": "r_argue_2", "speaker": "rider", "text": "You call that firing? My grandma shoots harder!" },
+    { "id": "r_argue_3", "speaker": "rider", "text": "Come down here and say that, you glorified blender!" },
+    { "id": "r_argue_4", "speaker": "rider", "text": "Ha! Is that all you've got? I'm still riding!" },
+    { "id": "r_argue_5", "speaker": "rider", "text": "You talk too much for a washing machine!" },
+    { "id": "r_argue_6", "speaker": "rider", "text": "I am not a shopping cart! I am a rocket on two wheels!" },
+    { "id": "r_argue_7", "speaker": "rider", "text": "Keep laughing, robot! I am taking your lunch money!" },
+    { "id": "r_argue_8", "speaker": "rider", "text": "Ha ha ha! Nice shot, sparky! Now try again!" },
+    { "id": "r_argue_9", "speaker": "rider", "text": "You fly like a brick! Ha ha ha!" },
+
+    { "id": "r_veh_1", "speaker": "rider", "text": "Boom! Scrap metal!" },
+    { "id": "r_veh_2", "speaker": "rider", "text": "Who's next? Step right up!" },
+    { "id": "r_veh_3", "speaker": "rider", "text": "Ha! That's one less traffic jam!" },
+
+    { "id": "r_drone_1", "speaker": "rider", "text": "Drone down! Who wants some?" },
+    { "id": "r_drone_2", "speaker": "rider", "text": "Zapped your little friend! Ha ha ha!" },
+    { "id": "r_drone_3", "speaker": "rider", "text": "Boom! Flying trash can, recycled!" },
+
+    { "id": "r_zap_1", "speaker": "rider", "text": "Ouch! You overgrown mosquito!" },
+    { "id": "r_zap_2", "speaker": "rider", "text": "Argh! That stings, you flying trash can!" },
+    { "id": "r_zap_3", "speaker": "rider", "text": "Hey! Watch the paint, you sparkler!" },
+
+    { "id": "r_hit_1", "speaker": "rider", "text": "Oof! Who put that there?" },
+    { "id": "r_hit_2", "speaker": "rider", "text": "My spine! My beautiful spine!" },
+    { "id": "r_hit_3", "speaker": "rider", "text": "Agh! Road, you traitor!" },
+
+    { "id": "r_near_1", "speaker": "rider", "text": "Sorry! Coming through!" },
+    { "id": "r_near_2", "speaker": "rider", "text": "Excuse me, madam! Whoa!" },
+
+    { "id": "r_jump_1", "speaker": "rider", "text": "Yeehaw! I'm flying!" },
+    { "id": "r_jump_2", "speaker": "rider", "text": "Woo hoo! Look at me go!" },
+    { "id": "r_jump_3", "speaker": "rider", "text": "Wheee! I mean, take that!" },
+
+    { "id": "r_pow_1", "speaker": "rider", "text": "Sweet! Nitro time!" },
+    { "id": "r_pow_2", "speaker": "rider", "text": "Shield up! Try me now!" },
+    { "id": "r_pow_3", "speaker": "rider", "text": "Oh yeah, shiny! Let's go!" },
+
+    { "id": "r_over_1", "speaker": "rider", "text": "Eat my dust!" },
+    { "id": "r_over_2", "speaker": "rider", "text": "Catch me if you can!" },
+
+    { "id": "r_low_1", "speaker": "rider", "text": "Still standing! I am not giving up!" },
+    { "id": "r_crash_1", "speaker": "rider", "text": "Ouch! That's gonna leave a mark!" },
+    { "id": "r_crash_2", "speaker": "rider", "text": "Nooo! My bike! You flying hairdryer!" },
+    { "id": "r_win_1", "speaker": "rider", "text": "Yes! Victory! Who's laughing now?" },
+
+    { "id": "e_start_1", "speaker": "enemy", "actor": "enemy_m", "text": "Mwa ha ha ha! Another hero on two wheels!" },
+    { "id": "e_start_2", "speaker": "enemy", "actor": "enemy_f", "text": "Look! A little biker! How cute! Ha ha ha!" },
+    { "id": "e_laugh_1", "speaker": "enemy", "actor": "enemy_m", "text": "Bwa ha ha ha! Is that your fast face?" },
+    { "id": "e_laugh_2", "speaker": "enemy", "actor": "enemy_f", "text": "Ha ha ha ha! You ride like a shopping cart!" },
+
+    { "id": "e_argue_1", "speaker": "enemy", "actor": "enemy_m", "text": "And you talk too much for a motorcycle!" },
+    { "id": "e_argue_2", "speaker": "enemy", "actor": "enemy_f", "text": "Oh please! My grandma rides faster than you!" },
+    { "id": "e_argue_3", "speaker": "enemy", "actor": "enemy_m", "text": "Lunch money? Ha! You are funny, biker!" },
+    { "id": "e_argue_4", "speaker": "enemy", "actor": "enemy_f", "text": "A rocket? More like a hairdryer with delusions!" },
+    { "id": "e_argue_5", "speaker": "enemy", "actor": "enemy_m", "text": "Blender? Ha ha ha! I am a flying death machine!" },
+    { "id": "e_argue_6", "speaker": "enemy", "actor": "enemy_f", "text": "Stay still, you annoying little wheelie rider!" },
+    { "id": "e_argue_7", "speaker": "enemy", "actor": "enemy_m", "text": "Keep laughing! It makes the zap sweeter! Ha ha ha!" },
+    { "id": "e_argue_8", "speaker": "enemy", "actor": "enemy_f", "text": "A brick? At least I can fly, helmet head!" },
+    { "id": "e_argue_9", "speaker": "enemy", "actor": "enemy_m", "text": "Microwave? Ha! I am the king of the sky!" },
+
+    { "id": "e_veh_1", "speaker": "enemy", "actor": "enemy_m", "text": "Hey! That was my cousin's car, you maniac!" },
+    { "id": "e_veh_2", "speaker": "enemy", "actor": "enemy_f", "text": "You'll pay for that! Those cars are expensive!" },
+    { "id": "e_veh_3", "speaker": "enemy", "actor": "enemy_m", "text": "Oh no! My insurance premium! Ha ha, wait, no!" },
+
+    { "id": "e_drone_1", "speaker": "enemy", "actor": "enemy_m", "text": "You broke my drone, you brute!" },
+    { "id": "e_drone_2", "speaker": "enemy", "actor": "enemy_f", "text": "That drone cost me a fortune, you hooligan!" },
+    { "id": "e_drone_3", "speaker": "enemy", "actor": "enemy_m", "text": "Revenge! I will zap you into next week!" },
+
+    { "id": "e_zap_1", "speaker": "enemy", "actor": "enemy_m", "text": "Mwa ha ha! Fried biker! Shocking, isn't it?" },
+    { "id": "e_zap_2", "speaker": "enemy", "actor": "enemy_f", "text": "Ha ha ha ha! Feel the volts, little rider!" },
+
+    { "id": "e_hit_1", "speaker": "enemy", "actor": "enemy_m", "text": "Ha ha ha ha! Ten out of ten belly flop!" },
+    { "id": "e_hit_2", "speaker": "enemy", "actor": "enemy_f", "text": "Ooh! Smooth move, genius! Ha ha ha!" },
+    { "id": "e_ped_1", "speaker": "enemy", "actor": "enemy_f", "text": "Ha ha ha! Too close! Too close!" },
+
+    { "id": "e_jump_1", "speaker": "enemy", "actor": "enemy_m", "text": "Jumping won't save you, biker!" },
+    { "id": "e_jump_2", "speaker": "enemy", "actor": "enemy_f", "text": "Wheee! I mean, get down here! Ha ha ha!" },
+
+    { "id": "e_over_1", "speaker": "enemy", "actor": "enemy_m", "text": "Slow down, you lunatic!" },
+    { "id": "e_over_2", "speaker": "enemy", "actor": "enemy_f", "text": "Hey! No fair! My drone is rusty!" },
+    { "id": "e_pow_1", "speaker": "enemy", "actor": "enemy_f", "text": "Cheater! Put that shield down!" },
+
+    { "id": "e_low_1", "speaker": "enemy", "actor": "enemy_m", "text": "Finish him! Ha ha ha ha!" },
+    { "id": "e_win_1", "speaker": "enemy", "actor": "enemy_m", "text": "Game over, hero! Mwa ha ha ha ha!" },
+    { "id": "e_win_2", "speaker": "enemy", "actor": "enemy_f", "text": "Bye bye, biker! Ha ha ha ha ha!" },
+    { "id": "e_crash_1", "speaker": "enemy", "actor": "enemy_m", "text": "Ha ha ha ha! Somebody call a tow truck!" }
+  ],
+  "exchanges": {
+    "start": [
+      { "id": "ex_start_1", "lines": ["r_start_1", "e_start_1"] },
+      { "id": "ex_start_2", "lines": ["e_start_2", "r_argue_1", "e_laugh_2"] },
+      { "id": "ex_start_3", "lines": ["r_start_2", "e_argue_2"] }
+    ],
+    "vehicle_down": [
+      { "id": "ex_veh_1", "lines": ["r_veh_1", "e_veh_1"] },
+      { "id": "ex_veh_2", "lines": ["r_veh_2", "e_veh_2"] },
+      { "id": "ex_veh_3", "lines": ["r_veh_3", "e_veh_3"] },
+      { "id": "ex_veh_4", "lines": ["r_veh_1", "e_drone_3"] }
+    ],
+    "drone_down": [
+      { "id": "ex_drone_1", "lines": ["r_drone_1", "e_drone_1"] },
+      { "id": "ex_drone_2", "lines": ["r_drone_2", "e_drone_2"] },
+      { "id": "ex_drone_3", "lines": ["r_drone_3", "e_drone_3"] },
+      { "id": "ex_drone_4", "lines": ["e_drone_1", "r_argue_4"] }
+    ],
+    "zap": [
+      { "id": "ex_zap_1", "lines": ["e_zap_1", "r_zap_1", "e_laugh_2"] },
+      { "id": "ex_zap_2", "lines": ["e_zap_2", "r_zap_2", "e_laugh_1"] },
+      { "id": "ex_zap_3", "lines": ["e_zap_1", "r_zap_3"] }
+    ],
+    "hit": [
+      { "id": "ex_hit_1", "lines": ["r_hit_1", "e_hit_1"] },
+      { "id": "ex_hit_2", "lines": ["r_hit_2", "e_hit_2"] },
+      { "id": "ex_hit_3", "lines": ["r_hit_3", "e_laugh_2"] }
+    ],
+    "near_miss": [
+      { "id": "ex_ped_1", "lines": ["r_near_1", "e_ped_1"] },
+      { "id": "ex_ped_2", "lines": ["r_near_2", "e_ped_1"] }
+    ],
+    "jump": [
+      { "id": "ex_jump_1", "lines": ["r_jump_1", "e_jump_1"] },
+      { "id": "ex_jump_2", "lines": ["r_jump_2", "e_jump_2"] }
+    ],
+    "powerup": [
+      { "id": "ex_pow_1", "lines": ["r_pow_1", "e_over_2"] },
+      { "id": "ex_pow_2", "lines": ["r_pow_2", "e_pow_1"] },
+      { "id": "ex_pow_3", "lines": ["r_pow_3", "e_laugh_1"] }
+    ],
+    "overtake": [
+      { "id": "ex_over_1", "lines": ["r_over_1", "e_over_1"] },
+      { "id": "ex_over_2", "lines": ["r_over_2", "e_over_2"] }
+    ],
+    "low_health": [
+      { "id": "ex_low_1", "lines": ["e_low_1"] }
+    ],
+    "ambient": [
+      { "id": "ex_amb_1", "lines": ["r_argue_1", "e_argue_1", "r_argue_2"] },
+      { "id": "ex_amb_2", "lines": ["r_argue_3", "e_argue_5", "r_argue_4"] },
+      { "id": "ex_amb_3", "lines": ["r_argue_5", "e_argue_9", "r_argue_6"] },
+      { "id": "ex_amb_4", "lines": ["e_argue_4", "r_argue_7", "e_argue_3"] },
+      { "id": "ex_amb_5", "lines": ["e_laugh_2", "r_argue_7", "e_argue_7"] },
+      { "id": "ex_amb_6", "lines": ["r_argue_9", "e_argue_8", "r_argue_8"] },
+      { "id": "ex_amb_7", "lines": ["e_argue_6", "r_argue_8", "e_laugh_1"] }
+    ]
+  }
+}

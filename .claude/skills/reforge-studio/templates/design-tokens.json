@@ -1,0 +1,55 @@
+{
+  "$comment": "W3C Design Tokens (DTCG) format. Primitive -> semantic -> component. Replace values per brief; never ship these defaults unchanged.",
+  "primitive": {
+    "color": {
+      "neutral-0":   { "$type": "color", "$value": "oklch(99% 0.005 250)" },
+      "neutral-100": { "$type": "color", "$value": "oklch(95% 0.008 250)" },
+      "neutral-300": { "$type": "color", "$value": "oklch(85% 0.01 250)" },
+      "neutral-600": { "$type": "color", "$value": "oklch(50% 0.015 250)" },
+      "neutral-800": { "$type": "color", "$value": "oklch(28% 0.015 250)" },
+      "neutral-950": { "$type": "color", "$value": "oklch(17% 0.012 250)" },
+      "brand-500":   { "$type": "color", "$value": "oklch(62% 0.16 250)" },
+      "brand-600":   { "$type": "color", "$value": "oklch(54% 0.17 250)" },
+      "red-600":     { "$type": "color", "$value": "oklch(55% 0.2 27)" },
+      "green-600":   { "$type": "color", "$value": "oklch(55% 0.15 150)" }
+    },
+    "space": {
+      "1": { "$type": "dimension", "$value": "4px" },  "2": { "$type": "dimension", "$value": "8px" },
+      "3": { "$type": "dimension", "$value": "12px" }, "4": { "$type": "dimension", "$value": "16px" },
+      "6": { "$type": "dimension", "$value": "24px" }, "8": { "$type": "dimension", "$value": "32px" },
+      "12": { "$type": "dimension", "$value": "48px" }, "16": { "$type": "dimension", "$value": "64px" }
+    },
+    "radius": {
+      "sm": { "$type": "dimension", "$value": "4px" }, "md": { "$type": "dimension", "$value": "8px" },
+      "lg": { "$type": "dimension", "$value": "16px" }, "pill": { "$type": "dimension", "$value": "999px" }
+    },
+    "duration": {
+      "micro": { "$type": "duration", "$value": "120ms" }, "small": { "$type": "duration", "$value": "200ms" },
+      "medium": { "$type": "duration", "$value": "280ms" }, "large": { "$type": "duration", "$value": "420ms" }
+    },
+    "easing": {
+      "enter": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] },
+      "exit":  { "$type": "cubicBezier", "$value": [0.4, 0, 1, 1] }
+    },
+    "font": {
+      "display": { "$type": "fontFamily", "$value": ["Space Grotesk", "system-ui", "sans-serif"] },
+      "body":    { "$type": "fontFamily", "$value": ["IBM Plex Sans", "Mukta", "system-ui", "sans-serif"] },
+      "mono":    { "$type": "fontFamily", "$value": ["IBM Plex Mono", "ui-monospace", "monospace"] }
+    }
+  },
+  "semantic": {
+    "light": {
+      "bg": "{primitive.color.neutral-0}", "surface": "{primitive.color.neutral-100}",
+      "text": "{primitive.color.neutral-950}", "text-muted": "{primitive.color.neutral-600}",
+      "border": "{primitive.color.neutral-300}", "accent": "{primitive.color.brand-600}",
+      "danger": "{primitive.color.red-600}", "success": "{primitive.color.green-600}"
+    },
+    "dark": {
+      "bg": "{primitive.color.neutral-950}", "surface": "{primitive.color.neutral-800}",
+      "text": "{primitive.color.neutral-100}", "text-muted": "{primitive.color.neutral-300}",
+      "border": "{primitive.color.neutral-600}", "accent": "{primitive.color.brand-500}",
+      "danger": "{primitive.color.red-600}", "success": "{primitive.color.green-600}"
+    }
+  },
+  "type-scale": { "ratio": 1.25, "base-px": 16, "line-height": { "body": 1.6, "ui": 1.3, "display": 1.1 } }
+}
