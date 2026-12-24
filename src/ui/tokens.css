@@ -462,6 +462,35 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   pointer-events: none;
   white-space: nowrap;
 }
+.hud-checkpoint-banner {
+  position: fixed;
+  top: calc(68px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 17, 27, 0.88);
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 8px 28px rgba(245, 166, 35, 0.35);
+  z-index: 20;
+  cursor: pointer;
+}
+.hud-checkpoint-banner .ck-rank {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.hud-checkpoint-banner .ck-skip {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+}
 .hud-banter {
   position: fixed;
   left: 50%;
@@ -482,6 +511,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   line-height: 1.25;
 }
 .hud-banter.banter-rider { border-color: rgba(245, 185, 66, 0.5); }
+.hud-banter.banter-crew { border-color: rgba(56, 189, 248, 0.55); }
 .hud-banter.banter-enemy { border-color: rgba(239, 68, 68, 0.58); }
 .hud-banter .banter-speaker {
   font-family: var(--font-display);
@@ -494,6 +524,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   flex: none;
 }
 .hud-banter.banter-rider .banter-speaker { color: #0b1220; background: #f5b942; }
+.hud-banter.banter-crew .banter-speaker { color: #0b1220; background: #38bdf8; }
 .hud-banter.banter-enemy .banter-speaker { color: #fff; background: #dc2626; }
 .hud-banter .banter-text {
   font-weight: 600;
@@ -971,7 +1002,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .touch-ui .status-pill { font-size: 0.62rem; padding: 2px 8px; background: rgba(6, 9, 16, 0.62); }
 
 @media (orientation: portrait) {
-  .touch-ui .hud-top-left { max-width: 62vw; }
+  .touch-ui .hud-top-left { max-width: 68vw; }
+  .touch-ui .speed-cluster {
+    top: calc(58px + env(safe-area-inset-top));
+  }
   .touch-ui .hud-mission { flex-basis: 100%; }
   .touch-ui #hud-mission-text { max-width: 72vw; }
   .touch-ui .touch-actions { gap: 6px; }

@@ -25,6 +25,9 @@ const ui = new AppUI(uiRoot, save, {
   onCycleCamera() {
     return engine.cycleCamera();
   },
+  onSkipCheckpoint() {
+    engine.skipCheckpointSequence();
+  },
   onSaveChanged(nextSave) {
     save = nextSave;
     persistSave(save);

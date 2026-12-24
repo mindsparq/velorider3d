@@ -1,241 +1,231 @@
 #!/usr/bin/env python3
-"""Generate the original banter voice clips for VeloRider3D.
+"""Generate warm, conversational neural voice clips (EN / NE / HI) for VeloRider 3D.
 
-Uses the system Flite speech libraries (cmu_us_slt female, cmu_us_rms male,
-cmu_us_awb Scottish male) through ctypes and encodes the trimmed speech to
-compact mono MP3 with libmp3lame. Each rider line is rendered in BOTH female
-and male voices (<id>_f.mp3, <id>_m.mp3). Enemy lines are rendered in the
-voice assigned in banter-data.json.
+Uses Microsoft's latest conversational Multilingual Neural Voices via `edge-tts`
+with ZERO artificial pitch shifting (`pitch="+0Hz"`), organizing clips cleanly so
+you can drop in your own studio recordings anytime at:
+  public/audio/voice/<en|ne|hi>/<clip_id>.mp3
 
-Run from the project root:  python3 scripts/gen_voices.py
+Also writes:
+  - `public/audio/voice/manifest.json` (clip duration lookup in seconds)
+  - `docs/VOICE_RECORDING_SCRIPT_EN_NP_HI.md` (recording script for custom VO)
 """
 from __future__ import annotations
 
-import array
-import ctypes
+import asyncio
 import json
 import os
+import shutil
 import sys
-import wave
+
+try:
+    import edge_tts
+except ImportError:
+    sys.exit("edge-tts not installed. Install with: pip install edge-tts")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(ROOT, "src", "game", "banter-data.json")
 OUT_DIR = os.path.join(ROOT, "public", "audio", "voice")
-LIB_DIR = b"/usr/lib/x86_64-linux-gnu"
-OUT_RATE = 16000
-MP3_BITRATE = 32  # kbps mono -> ~4 KB/s, ~1 MB for the whole cast
+SCRIPT_DOC = os.path.join(ROOT, "docs", "VOICE_RECORDING_SCRIPT_EN_NP_HI.md")
 
-flite = ctypes.CDLL("libflite.so.1")
-flite.flite_init()
-flite.flite_text_to_wave.restype = ctypes.c_void_p
-flite.flite_text_to_wave.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
-flite.cst_wave_save_riff.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-flite.delete_wave.argtypes = [ctypes.c_void_p]
-flite.feat_set_float.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_float]
-
-lame = ctypes.CDLL("libmp3lame.so.0")
-lame.lame_init.restype = ctypes.c_void_p
-lame.lame_set_in_samplerate.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lame.lame_set_out_samplerate.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lame.lame_set_num_channels.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lame.lame_set_brate.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lame.lame_set_mode.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lame.lame_set_quality.argtypes = [ctypes.c_void_p, ctypes.c_int]
-lame.lame_init_params.argtypes = [ctypes.c_void_p]
-lame.lame_init_params.restype = ctypes.c_int
-lame.lame_encode_buffer.argtypes = [
-    ctypes.c_void_p, ctypes.POINTER(ctypes.c_short), ctypes.POINTER(ctypes.c_short),
-    ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
-]
-lame.lame_encode_buffer.restype = ctypes.c_int
-lame.lame_encode_flush.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
-lame.lame_encode_flush.restype = ctypes.c_int
-lame.lame_close.argtypes = [ctypes.c_void_p]
-lame.lame_close.restype = ctypes.c_int
-
-
-class CSTVoice(ctypes.Structure):
-    _fields_ = [
-        ("name", ctypes.c_char_p),
-        ("features", ctypes.c_void_p),
-        ("utt_init", ctypes.c_void_p),
-        ("utt_synth", ctypes.c_void_p),
-        ("utt_synth_phones", ctypes.c_void_p),
-    ]
-
-
-def load_voice(lib_name: str, symbol: str) -> tuple[ctypes.c_void_p, ctypes.c_void_p]:
-    lib = ctypes.CDLL(lib_name)
-    fn = getattr(lib, symbol)
-    fn.restype = ctypes.c_void_p
-    fn.argtypes = [ctypes.c_char_p]
-    voice = fn(LIB_DIR)
-    if not voice:
-        raise RuntimeError(f"Failed to register voice {symbol}")
-    features = ctypes.cast(voice, ctypes.POINTER(CSTVoice)).contents.features
-    return voice, features
-
-
-VOICES = {
-    "slt": load_voice("libflite_cmu_us_slt.so.1", "register_cmu_us_slt"),
-    "rms": load_voice("libflite_cmu_us_rms.so.1", "register_cmu_us_rms"),
-    "awb": load_voice("libflite_cmu_us_awb.so.1", "register_cmu_us_awb"),
+NEURAL_VOICES = {
+    "en": {
+        "rider_f": "en-US-AvaMultilingualNeural",
+        "rider_m": "en-US-AndrewMultilingualNeural",
+        "crew": "en-US-BrianMultilingualNeural",
+        "enemy_m": "en-AU-WilliamMultilingualNeural",
+        "enemy_f": "en-US-EmmaMultilingualNeural",
+    },
+    "ne": {
+        "rider_f": "ne-NP-HemkalaNeural",
+        "rider_m": "ne-NP-SagarNeural",
+    },
+    "hi": {
+        "rider_f": "hi-IN-SwaraNeural",
+        "rider_m": "hi-IN-MadhurNeural",
+    },
 }
-# Speech pacing per voice. Enemy clips are later pitched down/up in Web Audio,
-# so they are generated slightly faster to land at a natural final duration.
-STRETCH = {"rider_f": 0.86, "rider_m": 0.86, "enemy_m": 0.68, "enemy_f": 0.9}
+
+# Keep pitch natural (+0Hz) so speech sounds human, never robotic or chipmunk-y.
+MOOD_RATE = {
+    "urgent": "+8%",
+    "excited": "+5%",
+    "happy": "+2%",
+    "pain": "+2%",
+    "normal": "+0%",
+}
+
+BITRATE_KBPS_FALLBACK = 48.0
 
 
-def synth(text: str, voice_key: str, tmp_wav: str, stretch: float) -> tuple[list[int], int]:
-    voice, features = VOICES[voice_key]
-    flite.feat_set_float(features, b"duration_stretch", ctypes.c_float(stretch))
-    w = flite.flite_text_to_wave(text.encode("utf-8"), voice)
-    if not w:
-        raise RuntimeError(f"Flite failed for: {text}")
-    flite.cst_wave_save_riff(w, tmp_wav.encode("utf-8"))
-    flite.delete_wave(w)
-    with wave.open(tmp_wav, "rb") as f:
-        rate = f.getframerate()
-        channels = f.getnchannels()
-        raw = f.readframes(f.getnframes())
-    samples = array.array("h")
-    samples.frombytes(raw)
-    if sys.byteorder == "big":
-        samples.byteswap()
-    if channels > 1:
-        samples = samples[::channels]
-    return list(samples), rate
+def estimate_mp3_duration(path: str) -> float:
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        return 1.6
+    pos = 0
+    if len(data) >= 10 and data[:3] == b"ID3":
+        size = ((data[6] & 0x7F) << 21) | ((data[7] & 0x7F) << 14) | ((data[8] & 0x7F) << 7) | (data[9] & 0x7F)
+        pos = 10 + size
+
+    br_v1_l3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0]
+    br_v2_l3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0]
+    sr_v1 = [44100, 48000, 32000, 0]
+    sr_v2 = [22050, 24000, 16000, 0]
+    sr_v25 = [11025, 12000, 8000, 0]
+
+    total = 0.0
+    frames = 0
+    n = len(data)
+    while pos + 4 <= n:
+        if data[pos] == 0xFF and (data[pos + 1] & 0xE0) == 0xE0:
+            ver_bits = (data[pos + 1] >> 3) & 0x03
+            layer_bits = (data[pos + 1] >> 1) & 0x03
+            br_idx = (data[pos + 2] >> 4) & 0x0F
+            sr_idx = (data[pos + 2] >> 2) & 0x03
+            pad = (data[pos + 2] >> 1) & 0x01
+            if layer_bits == 1 and ver_bits != 1 and br_idx not in (0, 15) and sr_idx != 3:
+                if ver_bits == 3:
+                    sr = sr_v1[sr_idx]
+                    br = br_v1_l3[br_idx] * 1000
+                    samples = 1152
+                    frame_len = int((144 * br) // sr + pad)
+                else:
+                    sr = sr_v2[sr_idx] if ver_bits == 2 else sr_v25[sr_idx]
+                    br = br_v2_l3[br_idx] * 1000
+                    samples = 576
+                    frame_len = int((72 * br) // sr + pad)
+                if frame_len > 0 and pos + frame_len <= n:
+                    total += samples / sr
+                    frames += 1
+                    pos += frame_len
+                    continue
+        pos += 1
+
+    if frames > 0 and total > 0.15:
+        return round(total, 3)
+    return round(max(0.4, (len(data) * 8.0) / (BITRATE_KBPS_FALLBACK * 1000.0)), 3)
 
 
-def trim(samples: list[int], rate: int) -> list[int]:
-    if not samples:
-        return samples
-    peak = max(abs(v) for v in samples) or 1
-    threshold = max(160, int(peak * 0.025))
-    start = 0
-    while start < len(samples) and abs(samples[start]) < threshold:
-        start += 1
-    end = len(samples) - 1
-    while end > start and abs(samples[end]) < threshold:
-        end -= 1
-    pad = int(rate * 0.035)
-    return samples[max(0, start - pad) : min(len(samples), end + pad)]
+def write_recording_script(data: dict) -> None:
+    os.makedirs(os.path.dirname(SCRIPT_DOC), exist_ok=True)
+    event_by_line: dict[str, list[str]] = {}
+    for ev, exs in data["exchanges"].items():
+        for ex in exs:
+            for lid in ex["lines"]:
+                event_by_line.setdefault(lid, [])
+                if ev not in event_by_line[lid]:
+                    event_by_line[lid].append(ev)
 
-
-def compress_pauses(samples: list[int], rate: int) -> list[int]:
-    """Shorten dead air between words so banter feels snappy."""
-    win = max(1, int(rate * 0.01))
-    threshold = 260
-    silent = []
-    for i in range(0, len(samples), win):
-        chunk = samples[i : i + win]
-        silent.append(max(abs(v) for v in chunk) < threshold if chunk else True)
-    max_run = int(0.2 / 0.01)  # collapse silent runs longer than 200 ms
-    keep_run = int(0.11 / 0.01)
-    out: list[int] = []
-    i = 0
-    n = len(silent)
-    while i < n:
-        if not silent[i]:
-            out.extend(samples[i * win : (i + 1) * win])
-            i += 1
-            continue
-        j = i
-        while j < n and silent[j]:
-            j += 1
-        run = j - i
-        take = keep_run if run > max_run else run
-        out.extend(samples[i * win : (i + take) * win])
-        i = j
-    return out
-
-
-def normalize(samples: list[int], peak_target: float = 0.88) -> list[int]:
-    peak = max((abs(v) for v in samples), default=1) or 1
-    gain = (32767 * peak_target) / peak
-    return [max(-32768, min(32767, int(v * gain))) for v in samples]
-
-
-def encode_mp3(samples: list[int], rate: int, out_path: str) -> None:
-    gfp = lame.lame_init()
-    if not gfp:
-        raise RuntimeError("lame_init failed")
-    lame.lame_set_in_samplerate(gfp, rate)
-    lame.lame_set_out_samplerate(gfp, rate)
-    lame.lame_set_num_channels(gfp, 1)
-    lame.lame_set_brate(gfp, MP3_BITRATE)
-    lame.lame_set_mode(gfp, 3)  # MONO
-    lame.lame_set_quality(gfp, 5)
-    if lame.lame_init_params(gfp) < 0:
-        raise RuntimeError("lame_init_params failed")
-    pcm = array.array("h", samples)
-    pcm_ptr = (ctypes.c_short * len(pcm)).from_buffer(pcm)
-    buf_size = len(pcm) + 16384
-    out_buf = ctypes.create_string_buffer(buf_size)
-    written = lame.lame_encode_buffer(gfp, pcm_ptr, pcm_ptr, len(pcm), out_buf, buf_size)
-    if written < 0:
-        raise RuntimeError("lame_encode_buffer failed")
-    data = bytearray(out_buf.raw[:written])
-    flushed = lame.lame_encode_flush(gfp, out_buf, buf_size)
-    if flushed > 0:
-        data.extend(out_buf.raw[:flushed])
-    lame.lame_close(gfp)
-    with open(out_path, "wb") as f:
-        f.write(bytes(data))
-
-
-def process_line(text: str, voice_key: str, actor_key: str, out_path: str, tmp_wav: str) -> tuple[float, int]:
-    samples, rate = synth(text, voice_key, tmp_wav, STRETCH[actor_key])
-    samples = trim(samples, rate)
-    samples = compress_pauses(samples, rate)
-    samples = normalize(samples)
-    encode_mp3(samples, rate, out_path)
-    size = os.path.getsize(out_path)
-    return len(samples) / rate, size
-
-
-def main() -> None:
-    with open(DATA_PATH, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    os.makedirs(OUT_DIR, exist_ok=True)
-    for name in os.listdir(OUT_DIR):
-        if name.endswith((".wav", ".mp3")):
-            os.remove(os.path.join(OUT_DIR, name))
-    tmp_wav = "/tmp/opencode/_flite_tmp.wav"
-    os.makedirs("/tmp/opencode", exist_ok=True)
-
-    total_bytes = 0
-    total_sec = 0.0
-    rows = []
-    seen = set()
+    md = [
+        "# VeloRider 3D — Conversational Rider Voice Script (EN / NE / HI)",
+        "",
+        "Drop your own studio-recorded MP3 files directly into `public/audio/voice/<lang>/` using the exact filenames below to replace the bundled neural placeholder clips automatically.",
+        "",
+        "- **Format:** Mono MP3 (`48–96 kbps`, normalized `-14 LUFS`, tight silence)",
+        "- **Male Rider:** `<lang>/<id>_m.mp3` · **Female Rider:** `<lang>/<id>_f.mp3`",
+        "- **Crew Spotter / Enemy:** `en/<id>.mp3`",
+        "",
+        "| Clip ID | Speaker | Events | Mood | English (`en`) | Nepali (`ne`) | Hindi (`hi`) |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
     for line in data["lines"]:
         lid = line["id"]
-        text = line["text"]
-        if line["speaker"] == "rider":
-            jobs = [("slt", "rider_f", f"{lid}_f.mp3"), ("rms", "rider_m", f"{lid}_m.mp3")]
+        spk = line.get("speaker", "rider")
+        evs = ", ".join(event_by_line.get(lid, []))
+        mood = line.get("mood", "normal")
+        en = line.get("text", "").replace("|", "/")
+        ne = line.get("ne", "—").replace("|", "/")
+        hi = line.get("hi", "—").replace("|", "/")
+        md.append(f"| `{lid}` | `{spk}` | `{evs}` | {mood} | {en} | {ne} | {hi} |")
+
+    with open(SCRIPT_DOC, "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
+    print(f"Wrote recording script -> {SCRIPT_DOC}")
+
+
+async def synth_one(
+    sem: asyncio.Semaphore,
+    key: str,
+    text: str,
+    voice: str,
+    rate: str,
+    out_path: str,
+) -> tuple[str, float, int]:
+    async with sem:
+        last_err: Exception | None = None
+        for attempt in range(4):
+            try:
+                comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch="+0Hz")
+                await comm.save(out_path)
+                if os.path.getsize(out_path) < 256:
+                    raise RuntimeError("Generated audio file too small")
+                dur = estimate_mp3_duration(out_path)
+                return key, dur, os.path.getsize(out_path)
+            except Exception as err:
+                last_err = err
+                await asyncio.sleep(1.0 * (attempt + 1))
+        raise RuntimeError(f"Failed TTS for {key} ({voice}): {last_err}")
+
+
+async def main() -> None:
+    with open(DATA_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    write_recording_script(data)
+
+    if os.path.exists(OUT_DIR):
+        for entry in os.listdir(OUT_DIR):
+            p = os.path.join(OUT_DIR, entry)
+            if os.path.isfile(p) and entry.endswith(".mp3"):
+                os.remove(p)
+            elif os.path.isdir(p) and entry in ("en", "ne", "hi"):
+                shutil.rmtree(p)
+    for lang in ("en", "ne", "hi"):
+        os.makedirs(os.path.join(OUT_DIR, lang), exist_ok=True)
+
+    jobs = []
+    for line in data["lines"]:
+        lid = line["id"]
+        mood = line.get("mood", "normal")
+        rate = MOOD_RATE.get(mood, "+0%")
+        spk = line["speaker"]
+        if spk == "rider":
+            for lang in ("en", "ne", "hi"):
+                text = line.get("text") if lang == "en" else line.get(lang)
+                if not text:
+                    continue
+                for actor_key, suffix in (("rider_f", "f"), ("rider_m", "m")):
+                    voice = NEURAL_VOICES[lang][actor_key]
+                    rel_key = f"{lang}/{lid}_{suffix}"
+                    out_path = os.path.join(OUT_DIR, lang, f"{lid}_{suffix}.mp3")
+                    jobs.append((rel_key, text, voice, rate, out_path))
+        elif spk == "crew":
+            voice = NEURAL_VOICES["en"]["crew"]
+            rel_key = f"en/{lid}"
+            out_path = os.path.join(OUT_DIR, "en", f"{lid}.mp3")
+            jobs.append((rel_key, line["text"], voice, rate, out_path))
         else:
             actor = line.get("actor", "enemy_m")
-            voice_key = "awb" if actor == "enemy_m" else "slt"
-            jobs = [(voice_key, actor, f"{lid}.mp3")]
-        for voice_key, actor_key, filename in jobs:
-            if filename in seen:
-                raise RuntimeError(f"Duplicate clip filename {filename}")
-            seen.add(filename)
-            dur, nbytes = process_line(text, voice_key, actor_key, os.path.join(OUT_DIR, filename), tmp_wav)
-            total_bytes += nbytes
-            total_sec += dur
-            rows.append((filename, voice_key, dur, nbytes))
+            voice = NEURAL_VOICES["en"][actor]
+            rel_key = f"en/{lid}"
+            out_path = os.path.join(OUT_DIR, "en", f"{lid}.mp3")
+            jobs.append((rel_key, line["text"], voice, rate, out_path))
 
-    # Manifest lets the game schedule captions/ducking before the small MP3
-    # clips finish decoding on first play.
-    manifest = {os.path.splitext(filename)[0]: round(dur, 3) for filename, _vk, dur, _nb in rows}
-    with open(os.path.join(OUT_DIR, "manifest.json"), "w", encoding="utf-8") as mf:
+    print(f"Generating {len(jobs)} conversational neural clips across EN / NE / HI...")
+    sem = asyncio.Semaphore(5)
+    results = await asyncio.gather(*(synth_one(sem, *j) for j in jobs))
+
+    manifest = {key: dur for key, dur, _size in sorted(results)}
+    total_bytes = sum(size for _k, _d, size in results)
+    total_sec = sum(dur for _k, dur, _s in results)
+
+    manifest_path = os.path.join(OUT_DIR, "manifest.json")
+    with open(manifest_path, "w", encoding="utf-8") as mf:
         json.dump(manifest, mf, separators=(",", ":"))
 
-    print(f"Generated {len(rows)} clips, {total_sec:.1f}s, {total_bytes / 1024 / 1024:.2f} MB -> {OUT_DIR}")
-    for filename, voice_key, dur, nbytes in rows:
-        print(f"  {filename:24s} {voice_key:4s} {dur:5.2f}s {nbytes / 1024:5.1f}KB")
+    print(f"DONE: {len(results)} clips, {total_sec:.1f}s total, {total_bytes / 1024 / 1024:.2f} MB -> {OUT_DIR}")
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {
   CameraMode,
+  CheckpointRank,
   CrashCause,
   GhostSample,
   MissionDef,
@@ -11,6 +12,7 @@ import type {
   UserSettings
 } from '../core/types';
 import { AdaptiveScaleController, QUALITY_PRESETS } from '../core/quality';
+import { awardRiderXp } from '../core/save';
 import { getBikeById, getEffectiveStats, GLOVES, PAINTS } from '../data/bikes';
 import { getMissionById } from '../data/missions';
 import { ActionRenderer } from './action-render';
@@ -27,7 +29,8 @@ import {
 } from './action-sim';
 import { getBlasterStats, getVehicleHp, pickAutoTarget } from './autofire';
 import { ProceduralAudio } from './audio';
-import { BanterDirector, getClipId, getLine, getVoiceActor, type BanterSpeaker } from './banter';
+import { BanterDirector, getClipId, getLine, getLineText, getVoiceActor, type BanterSpeaker, type RideContext } from './banter';
+import { CheckpointSequence, type CheckpointStepOutput } from './checkpoint-seq';
 import { computeChaseRig, computeCockpitPose } from './camera';
 import { SceneryManager } from './biomes';
 import { CockpitView, ShowroomBikeView } from './cockpit';
@@ -91,6 +94,13 @@ export interface HudSnapshot {
   banterText: string;
   banterSpeaker: BanterSpeaker;
   banterSeq: number;
+  // Checkpoint Pit-Stop 3D dance & Level-Up HUD
+  checkpointActive: boolean;
+  checkpointRank: CheckpointRank | '';
+  checkpointBonusSec: number;
+  checkpointPhase: string;
+  riderLevel: number;
+  levelUpTimer: number;
 }
 
 export interface EngineCallbacks {
@@ -190,6 +200,25 @@ export class GameEngine {
   private coinStreak = 0;
   private coinStreakTimer = 0;
   private readonly banter = new BanterDirector();
+  private readonly checkpointSeq = new CheckpointSequence();
+  private checkpointLast: CheckpointStepOutput | null = null;
+  private checkpointBayGroup = new THREE.Group();
+  private checkpointCoreMesh: THREE.Mesh | null = null;
+  private checkpointRingMesh: THREE.Mesh | null = null;
+  private powerupPickupCount = 0;
+  private wheelieStuntTimer = 0;
+  private wheelieStuntSaid = false;
+  private airborneSaid = false;
+  private warnFlinchTimer = 0;
+  private dodgeReliefTimer = 0;
+  private hitRecoveryTimer = 0;
+  private speedMilestone150 = false;
+  private speedMilestone200 = false;
+  private speedMilestone250 = false;
+  private cheerTimer = 0;
+  private landTimer = 0;
+  private levelUpTimer = 0;
+  private runCheckpointCash = 0;
   private banterText = '';
   private banterSpeaker: BanterSpeaker = 'rider';
   private banterSeq = 0;
@@ -270,6 +299,8 @@ export class GameEngine {
 
     this.camera.add(this.cockpit.group);
     this.raceScene.add(this.road.group, this.scenery.group, this.trafficRender.group, this.actionRender.group);
+    this.buildCheckpointBay();
+    this.raceScene.add(this.checkpointBayGroup);
 
     // Garage showroom scene
     this.garageScene = new THREE.Scene();
@@ -484,6 +515,26 @@ export class GameEngine {
     this.coinStreak = 0;
     this.coinStreakTimer = 0;
     this.lowHealthWarned = false;
+    this.powerupPickupCount = 0;
+    this.wheelieStuntTimer = 0;
+    this.wheelieStuntSaid = false;
+    this.airborneSaid = false;
+    this.warnFlinchTimer = 0;
+    this.dodgeReliefTimer = 0;
+    this.hitRecoveryTimer = 0;
+    this.speedMilestone150 = false;
+    this.speedMilestone200 = false;
+    this.speedMilestone250 = false;
+    this.cheerTimer = 0;
+    this.landTimer = 0;
+    this.levelUpTimer = 0;
+    this.runCheckpointCash = 0;
+    this.checkpointSeq.reset();
+    this.checkpointLast = null;
+    this.checkpointBayGroup.visible = false;
+    if (this.checkpointCoreMesh) this.checkpointCoreMesh.visible = true;
+    this.playerRig.setDismountTransform(0, 0, 0);
+    this.playerRig.setAnimState('ride', 0);
     this.audio.stopVoice();
     this.banter.reset(0);
     this.banter.trigger('start', 0.9);
@@ -579,6 +630,10 @@ export class GameEngine {
     }
     this.keys.add(code);
 
+    if (code === 'Space' && this.mode === 'race' && this.checkpointSeq.isActive()) {
+      this.skipCheckpointSequence();
+      return;
+    }
     if (code === 'KeyP' || code === 'Escape') {
       if (this.mode === 'race') this.togglePause();
     } else if (code === 'KeyR' && this.mode === 'race') {
@@ -859,27 +914,145 @@ export class GameEngine {
    */
   private voiceCooldown = 0;
 
+  private buildCheckpointBay(): void {
+    this.checkpointBayGroup.visible = false;
+    const pad = new THREE.Mesh(
+      new THREE.CircleGeometry(2.6, 28),
+      new THREE.MeshBasicMaterial({ color: '#0ea5e9', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+    );
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.y = 0.04;
+    this.checkpointBayGroup.add(pad);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2.25, 2.55, 32),
+      new THREE.MeshBasicMaterial({ color: '#f5a623', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.06;
+    this.checkpointRingMesh = ring;
+    this.checkpointBayGroup.add(ring);
+
+    // Mega Power Core pedestal positioned at rider's dismount walk destination (-1.63, -0.40)
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.42, 0.92, 16),
+      new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.35, metalness: 0.78 })
+    );
+    pedestal.position.set(-1.63, 0.46, -0.40);
+    this.checkpointBayGroup.add(pedestal);
+
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.34, 0),
+      new THREE.MeshBasicMaterial({ color: '#fbbf24', toneMapped: false })
+    );
+    core.position.set(-1.63, 1.38, -0.40);
+    this.checkpointCoreMesh = core;
+    this.checkpointBayGroup.add(core);
+
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.65, 11, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+    );
+    beam.position.set(-1.63, 5.5, -0.40);
+    this.checkpointBayGroup.add(beam);
+  }
+
+  public skipCheckpointSequence(): void {
+    if (!this.checkpointSeq.isActive()) return;
+    const res = this.checkpointSeq.skip();
+    if (res.powerGrabbed) this.applyCheckpointReward(res.rating);
+    this.playerRig.setDismountTransform(0, 0, 0);
+    this.playerRig.setAnimState('ride', 0);
+    this.checkpointBayGroup.visible = false;
+    this.checkpointLast = null;
+    this.camInit = false;
+  }
+
+  private applyCheckpointReward(rating: { rank: CheckpointRank; timeBonusSec: number; xpBonus: number; cashBonus: number }): void {
+    this.timeTrialClock += rating.timeBonusSec;
+    this.runCheckpointCash += rating.cashBonus;
+    this.runScore += rating.rank === 'S' ? 800 : rating.rank === 'A' ? 500 : 300;
+    this.actionState.shield = 100;
+    this.actionState.nitro = 100;
+    this.actionState.health = Math.min(this.actionState.maxHealth, this.actionState.health + 35);
+    this.actionState.invuln = Math.max(this.actionState.invuln, 2.5);
+    if (this.checkpointCoreMesh) this.checkpointCoreMesh.visible = false;
+    this.actionRender.spawnPop(this.phys.s, this.phys.x - 1.63, 1.35, '#fbbf24', 18, 5.2);
+    this.actionRender.spawnPop(this.phys.s, this.phys.x - 1.63, 1.35, '#38bdf8', 14, 4.4);
+    this.audio.playMegaPowerup();
+    this.triggerCallout(`RANK ${rating.rank}! +${rating.timeBonusSec}s MEGA POWER!`, 'amber');
+    this.grantXp(rating.xpBonus, true);
+    this.banter.trigger('checkpoint_dance', 0.05);
+  }
+
+  private grantXp(xp: number, delayVoice = false): void {
+    const res = awardRiderXp(this.save, xp);
+    if (res.leveledUp) {
+      this.levelUpTimer = 3.2;
+      this.cheerTimer = Math.max(this.cheerTimer, 1.5);
+      this.audio.playLevelUpFanfare();
+      this.triggerCallout(`LEVEL UP! LV ${res.newLevel}`, 'green');
+      this.banter.trigger('level_up', delayVoice ? 1.8 : 0.08);
+    }
+  }
+
+  private buildRideContext(): RideContext {
+    let dronesActive = 0;
+    const ents = this.actionWorld.entities;
+    for (let i = 0; i < ents.length; i++) {
+      const e = ents[i];
+      if (e.active && !e.done && e.kind === 'drone' && e.s - this.phys.s > -4 && e.s - this.phys.s < 110) {
+        dronesActive++;
+      }
+    }
+    let trafficCloseCount = 0;
+    const cars = this.trafficWorld.cars;
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i];
+      if (!c.active) continue;
+      const ds = c.s - this.phys.s;
+      if (ds > -4 && ds < 42) trafficCloseCount++;
+    }
+    return {
+      speedKmh: this.phys.speedMs * 3.6,
+      combo: this.phys.combo,
+      wrongWay: this.phys.inWrongWay,
+      weather: this.raceConfig.weather,
+      mood: this.raceConfig.mood,
+      biome: this.raceConfig.biome,
+      dronesActive,
+      trafficCloseCount,
+      healthPct: Math.round((this.actionState.health / Math.max(1, this.actionState.maxHealth)) * 100)
+    };
+  }
+
   private updateBanter(dt: number): void {
     this.banterTimer = Math.max(0, this.banterTimer - dt);
     if (this.banterTimer <= 0) this.banterText = '';
-    // Global voice cooldown: prevent clips from playing too fast
     this.voiceCooldown = Math.max(0, this.voiceCooldown - dt);
-    const canPlay = this.mode === 'race' && !this.paused && !this.save.settings.muted && this.voiceCooldown <= 0;
+    if (this.banter.consumeInterrupt()) {
+      this.audio.stopVoice();
+      this.voiceCooldown = 0;
+    }
+    const voiceEnabled = this.save.settings.voiceEnabled !== false;
+    const canPlay = this.mode === 'race' && !this.paused && !this.save.settings.muted && voiceEnabled && this.voiceCooldown <= 0;
+    const ctx = this.buildRideContext();
     this.banter.update(dt, canPlay, (lineId) => {
       const line = getLine(lineId);
       if (!line) return null;
       const riderVoice = this.save.settings.riderVoice === 'male' ? 'male' : 'female';
-      const clipId = getClipId(line, riderVoice);
+      const voiceLang = this.save.settings.voiceLang ?? 'en';
+      const clipId = getClipId(line, riderVoice, voiceLang);
       const actor = getVoiceActor(line, riderVoice);
       const dur = this.audio.playVoice(clipId, actor);
-      this.banterText = line.text;
+      this.banterText = getLineText(line, voiceLang);
       this.banterSpeaker = line.speaker;
-      // Extended gap between voice clips to avoid continuous robotic talking
-      this.voiceCooldown = 2.5; // 2.5s cooldown between voice lines
-      this.banterTimer = dur + 0.35;
+      // Natural breathing room after each spoken line so the rider never sounds spammy
+      this.voiceCooldown = dur + 1.8;
+      this.banterTimer = dur + 0.55;
       this.banterSeq++;
       return dur;
-    });
+    }, ctx);
   }
 
   private finishRun(reason: RunEndReason, crashCause?: CrashCause): void {
@@ -908,8 +1081,10 @@ export class GameEngine {
       cashMission = 2200;
     }
 
-    const cashAction = this.runCoins * 5 + this.runDronesKilled * 40 + this.runFireCash + Math.round(this.runAirTimeSec * 15) + this.runNearMissPed * 10;
+    const cashAction = this.runCoins * 5 + this.runDronesKilled * 40 + this.runFireCash + Math.round(this.runAirTimeSec * 15) + this.runNearMissPed * 10 + this.runCheckpointCash;
     const cashTotal = Math.round(cashDistance + this.runCashOvertakes + this.runCashWheelie + this.runCashWrongWay + cashAction + cashMission);
+    // Award run completion XP (overtakes, distance, stunts, mission)
+    this.grantXp(Math.round(this.phys.s / 25) + this.runCloseOvertakes * 15 + this.runDronesKilled * 20);
     let newBest = false;
     if (this.raceConfig.mode === 'endless' && this.runScore > this.save.bestEndlessScore) newBest = true;
     if (this.raceConfig.mode === 'timetrial' && this.phys.s > this.save.bestTimeTrialDistM) newBest = true;
@@ -950,6 +1125,31 @@ export class GameEngine {
   }
 
   private stepFixed(dt: number): void {
+    this.warnFlinchTimer = Math.max(0, this.warnFlinchTimer - dt);
+    this.cheerTimer = Math.max(0, this.cheerTimer - dt);
+    this.landTimer = Math.max(0, this.landTimer - dt);
+    this.levelUpTimer = Math.max(0, this.levelUpTimer - dt);
+
+    // During Checkpoint Pit-Stop cinematic: pause countdown & collisions while
+    // the 3D skinned rider dismounts, grabs the Mega Power Core, dances & remounts.
+    if (this.checkpointSeq.isActive()) {
+      const ck = this.checkpointSeq.update(dt);
+      this.checkpointLast = ck;
+      if (ck.powerGrabbed) this.applyCheckpointReward({ rank: ck.rank, timeBonusSec: ck.timeBonusSec, xpBonus: ck.xpBonus, cashBonus: ck.cashBonus });
+      this.updateBanter(dt);
+      this.calloutTimer = Math.max(0, this.calloutTimer - dt);
+      this.shakeAmp = Math.max(0, this.shakeAmp - dt * 1.15);
+      this.audio.updateRide(true, 0.08, 0, this.phys.speedMs * ck.speedScale, this.raceConfig.weather === 'rain', this.save.settings.engineVolume * 0.45, 0);
+      if (ck.finished) {
+        this.playerRig.setDismountTransform(0, 0, 0);
+        this.playerRig.setAnimState('ride', 0);
+        this.checkpointBayGroup.visible = false;
+        this.checkpointLast = null;
+        this.camInit = false;
+      }
+      return;
+    }
+
     this.sampleInputs();
 
     const bike = getBikeById(this.save.selectedBikeId);
@@ -1001,10 +1201,13 @@ export class GameEngine {
     }
     if (this.events.scraped) {
       this.runScrapes++;
+      this.dodgeReliefTimer = 0;
+      this.hitRecoveryTimer = 3.2;
       this.shakeAmp = 0.24;
       this.audio.playScrape();
       this.scenery.emitSparks(this.events.scrapeSide * -0.45, 0.55, -1.6, this.events.scrapeSide);
       this.triggerCallout('SCRAPE!', 'crimson');
+      this.banter.trigger('hit', 0.05);
     }
     if (this.events.guardrailHit) {
       this.shakeAmp = 0.16;
@@ -1014,8 +1217,45 @@ export class GameEngine {
     if (this.events.crashed) {
       this.shakeAmp = 0.48;
       this.audio.playCrash();
+      this.banter.trigger('crash', 0.02);
       this.finishRun('crashed', 'traffic');
       return;
+    }
+
+    // Collision Warning TTC check (tightened so it only fires on genuine imminent impacts!)
+    if (this.phys.speedMs > 18 && !this.actionState.airborne) {
+      let imminent = false;
+      for (let i = 0; i < this.trafficWorld.cars.length; i++) {
+        const c = this.trafficWorld.cars[i];
+        if (!c.active) continue;
+        const ds = c.s - this.phys.s;
+        if (ds < 3 || ds > 15 || Math.abs(c.x - this.phys.x) > 1.05) continue;
+        const relV = this.phys.speedMs - c.speedMs;
+        if (relV > 10 && ds / relV < 0.45) {
+          imminent = true;
+          break;
+        }
+      }
+      if (imminent) {
+        this.warnFlinchTimer = 0.7;
+        if (this.banter.trigger('collision_warn', 0.02)) {
+          this.dodgeReliefTimer = 1.6;
+        }
+      }
+    }
+
+    // Conversational follow-ups: relief after dodging danger, recovery after a hit!
+    if (this.dodgeReliefTimer > 0) {
+      this.dodgeReliefTimer -= dt;
+      if (this.dodgeReliefTimer <= 0) {
+        this.banter.trigger('dodge_relief', 0.12);
+      }
+    }
+    if (this.hitRecoveryTimer > 0) {
+      this.hitRecoveryTimer -= dt;
+      if (this.hitRecoveryTimer <= 0 && !this.phys.crashed) {
+        this.banter.trigger('recovery', 0.1);
+      }
     }
 
     // Action-layer events → score, cash, audio, VFX & run-end conditions
@@ -1031,6 +1271,16 @@ export class GameEngine {
 
     const speedKmh = this.phys.speedMs * 3.6;
     if (speedKmh > this.runMaxSpeedKmh) this.runMaxSpeedKmh = speedKmh;
+    if (!this.speedMilestone150 && speedKmh >= 150) {
+      this.speedMilestone150 = true;
+      this.banter.trigger('speed_150', 0.2);
+    } else if (!this.speedMilestone200 && speedKmh >= 200) {
+      this.speedMilestone200 = true;
+      this.banter.trigger('speed_200', 0.2);
+    } else if (!this.speedMilestone250 && speedKmh >= 250) {
+      this.speedMilestone250 = true;
+      this.banter.trigger('speed_250', 0.2);
+    }
     this.runDurationSec += dt;
     this.runScore += speedKmh * 0.08 * dt * (this.phys.inWrongWay ? 2 : 1);
 
@@ -1040,8 +1290,18 @@ export class GameEngine {
     }
     if (this.phys.wheelieActive) {
       this.runWheelieSec += dt;
+      this.wheelieStuntTimer += dt;
       this.runScore += 40 * dt;
       this.runCashWheelie += 12 * dt;
+      if (!this.wheelieStuntSaid && this.wheelieStuntTimer >= 1.2) {
+        this.wheelieStuntSaid = true;
+        this.cheerTimer = Math.max(this.cheerTimer, 0.75);
+        this.grantXp(45);
+        this.banter.trigger('stunt', 0.06);
+      }
+    } else {
+      this.wheelieStuntTimer = 0;
+      this.wheelieStuntSaid = false;
     }
     if (this.activeMission?.goalType === 'speed_sustain') {
       const targetKmh = 120 + this.activeMission.recommendedTier * 25;
@@ -1076,8 +1336,13 @@ export class GameEngine {
       if (ov.draftSnap) this.triggerCallout(`DRAFT SNAP! ×${ov.combo}`, 'cyan');
       else if (ov.highSpeed) this.triggerCallout(`HIGH SPEED ×${ov.combo}`, 'amber');
       else this.triggerCallout(`CLOSE ×${ov.combo}`, 'amber');
+      if (ov.combo === 4 || ov.combo === 8) {
+        this.banter.trigger('combo_streak', 0.15);
+      }
     }
-    if (this.events.overtakes.length > 0) this.banter.trigger('overtake', 0.2);
+    if (this.events.overtakes.length > 0 && this.phys.combo < 4) {
+      this.banter.trigger('overtake', 0.25);
+    }
 
     // Telemetry sampling every 0.5s
     this.sampleTimer += dt;
@@ -1089,14 +1354,21 @@ export class GameEngine {
       }
     }
 
+    // Checkpoints trigger the 3D Pit-Stop -> Dismount -> Mega Power -> Happy Dance cinematic!
+    if (this.phys.s >= this.checkpointNextM && this.raceConfig.mode !== 'freeride') {
+      const avgKmh = this.runDurationSec > 1 ? (this.phys.s / this.runDurationSec) * 3.6 : this.phys.speedMs * 3.6;
+      this.checkpointNextM += 1500;
+      if (this.checkpointCoreMesh) this.checkpointCoreMesh.visible = true;
+      this.checkpointSeq.trigger(this.phys.s, this.phys.x, avgKmh, this.timeTrialClock);
+      this.checkpointLast = this.checkpointSeq.update(0);
+      this.camInit = false;
+      this.clearTouchState();
+      return;
+    }
+
     // Check mode timers & objectives
     if (this.raceConfig.mode === 'timetrial') {
       this.timeTrialClock -= dt;
-      if (this.phys.s >= this.checkpointNextM) {
-        this.checkpointNextM += 1500;
-        this.timeTrialClock += 15;
-        this.triggerCallout('+15s CHECKPOINT', 'green');
-      }
       if (this.timeTrialClock <= 0) {
         this.finishRun('timeup');
         return;
@@ -1205,15 +1477,27 @@ export class GameEngine {
       this.actionRender.spawnPop(as, ax, 1.0 + airY, '#fbbf24', 3, 2.2);
     }
     for (const p of aEv.powerups) {
-      this.audio.playPowerup(p);
-      this.actionRender.spawnPop(
-        as, ax, 1.1 + airY,
-        p === 'nitro' ? '#22d3ee' : p === 'shield' ? '#60a5fa' : '#4ade80', 7, 2.8
-      );
-      if (p === 'nitro') this.triggerCallout('NITRO CELL +40', 'cyan');
-      else if (p === 'shield') this.triggerCallout('SHIELD +45', 'cyan');
-      else this.triggerCallout('REPAIR +30 HP', 'green');
-      this.banter.trigger('powerup', 0.1);
+      this.powerupPickupCount++;
+      const isMega = this.powerupPickupCount % 3 === 0 || (p === 'shield' && this.actionState.shield >= 85) || (p === 'nitro' && this.actionState.nitro >= 85);
+      if (isMega) {
+        this.audio.playMegaPowerup();
+        this.cheerTimer = Math.max(this.cheerTimer, 1.0);
+        this.grantXp(65);
+        this.actionRender.spawnPop(as, ax, 1.2 + airY, '#fbbf24', 12, 4.0);
+        this.actionRender.spawnPop(as, ax, 1.2 + airY, '#22d3ee', 10, 3.6);
+        this.triggerCallout('MEGA POWER!', 'amber');
+        this.banter.trigger('mega_powerup', 0.06);
+      } else {
+        this.audio.playPowerup(p);
+        this.actionRender.spawnPop(
+          as, ax, 1.1 + airY,
+          p === 'nitro' ? '#22d3ee' : p === 'shield' ? '#60a5fa' : '#4ade80', 7, 2.8
+        );
+        if (p === 'nitro') this.triggerCallout('NITRO CELL +40', 'cyan');
+        else if (p === 'shield') this.triggerCallout('SHIELD +45', 'cyan');
+        else this.triggerCallout('REPAIR +30 HP', 'green');
+        this.banter.trigger('powerup', 0.1);
+      }
     }
 
     // --- Energy blaster (drones are the only legal targets) ---
@@ -1259,6 +1543,8 @@ export class GameEngine {
         hit.kind === 'barricade' ? 'BARRICADE CRASH!' : hit.kind === 'debris' ? 'DEBRIS HIT!' : 'CONE HIT!',
         'crimson'
       );
+      this.dodgeReliefTimer = 0;
+      this.hitRecoveryTimer = 3.2;
       this.banter.trigger('hit', 0.12);
     }
 
@@ -1295,19 +1581,27 @@ export class GameEngine {
 
     // --- Jump ramps ---
     if (aEv.jumpStarted) {
+      this.airborneSaid = false;
       this.audio.playJump();
       this.actionRender.spawnPop(as + 1.4, ax, 0.3, '#94a3b8', 5, 2.4);
       this.triggerCallout('LAUNCH!', 'cyan');
-      this.banter.trigger('jump', 0.18);
+      this.banter.trigger('jump', 0.08);
+    }
+    if (this.actionState.airborne && !this.airborneSaid && this.actionState.airTime >= 0.72) {
+      this.airborneSaid = true;
+      this.banter.trigger('airborne', 0.04);
     }
     if (aEv.jumpLanded) {
       const airBonus = Math.round(aEv.airTimeSec * ACTION_CONFIG.airScorePerSec);
       this.runAirTimeSec += aEv.airTimeSec;
       this.runScore += airBonus;
+      this.landTimer = 0.45;
       this.audio.playLand();
       this.shakeAmp = Math.max(this.shakeAmp, 0.13);
       this.actionRender.spawnPop(as + 1.0, ax, 0.15, '#cbd5e1', 6, 2.6);
       this.triggerCallout(`AIR ${aEv.airTimeSec.toFixed(1)}s +${airBonus}`, 'green');
+      this.grantXp(Math.round(aEv.airTimeSec * 25));
+      if (aEv.airTimeSec >= 0.55) this.banter.trigger('landing', 0.12);
     }
 
     if (aEv.nearMissPed > 0) {
@@ -1460,7 +1754,13 @@ export class GameEngine {
       dronesRun: this.runDronesKilled,
       banterText: this.banterTimer > 0 ? this.banterText : '',
       banterSpeaker: this.banterSpeaker,
-      banterSeq: this.banterSeq
+      banterSeq: this.banterSeq,
+      checkpointActive: this.checkpointSeq.isActive(),
+      checkpointRank: this.checkpointSeq.isActive() ? this.checkpointSeq.getRating().rank : '',
+      checkpointBonusSec: this.checkpointSeq.getRating().timeBonusSec,
+      checkpointPhase: this.checkpointSeq.getPhase(),
+      riderLevel: this.save.riderLevel ?? 1,
+      levelUpTimer: this.levelUpTimer
     });
   }
 
@@ -1532,7 +1832,66 @@ export class GameEngine {
       ? Math.max(-0.22, Math.min(0.2, this.actionState.airVy * 0.03))
       : 0;
 
-    if (this.cameraMode === 'first') {
+    // Position Checkpoint Power Bay (visible when within 140m ahead or during pit-stop dance)
+    const ckActive = this.checkpointSeq.isActive();
+    const ckOut = this.checkpointLast;
+    const ckDist = this.checkpointNextM - this.phys.s;
+    if (ckActive) {
+      this.checkpointBayGroup.visible = true;
+      this.checkpointBayGroup.position.set(0, 0, 0);
+    } else if (this.raceConfig.mode !== 'freeride' && ckDist > -4 && ckDist < 140) {
+      sampleRelativeRoadOffset(this.checkpointNextM, this.phys.s, this.raceConfig.biome, this.tmpActionRoad);
+      this.checkpointBayGroup.visible = true;
+      this.checkpointBayGroup.position.set(this.tmpActionRoad.x - this.phys.x, this.tmpActionRoad.y, -ckDist);
+    } else {
+      this.checkpointBayGroup.visible = false;
+    }
+    if (this.checkpointCoreMesh && this.checkpointCoreMesh.visible) {
+      this.checkpointCoreMesh.rotation.y = nowMs * 0.0028;
+      this.checkpointCoreMesh.position.y = 1.38 + Math.sin(nowMs * 0.0045) * 0.14;
+    }
+    if (this.checkpointRingMesh) {
+      this.checkpointRingMesh.rotation.z = -nowMs * 0.0014;
+    }
+
+    if (ckActive && ckOut) {
+      // Force full 3rd-person showcase view so dismount, grab & 3D Happy Dance shine!
+      this.cockpit.group.visible = false;
+      this.playerRig.root.visible = true;
+      this.playerRig.root.position.set(0, 0, 0);
+      const anim = ckOut.phase === 'stop' ? 'ride'
+        : ckOut.phase === 'dismount' ? 'dismount'
+        : ckOut.phase === 'walk_grab' ? (ckOut.phaseT < 0.65 ? 'walk_to_power' : 'grab_power')
+        : ckOut.phase === 'happy_dance' ? 'happy_dance'
+        : 'remount';
+      this.playerRig.setAnimState(anim, ckOut.phaseT);
+      this.playerRig.setDismountTransform(ckOut.riderOffsetX, ckOut.riderOffsetZ, ckOut.riderYaw);
+      this.playerRig.update(dtVis, {
+        speedKmh: speedKmh * ckOut.speedScale,
+        steer: 0,
+        throttle: 0,
+        brake: ckOut.phase === 'stop' ? 1 : 0,
+        leanRad: ckOut.bikeKickstandLean,
+        wheeliePitch: 0,
+        wheelieActive: false,
+        crashed: false
+      });
+      // Smooth 3/4 hero orbit camera showing bike + pedestal + dancing rider
+      const orbit = ckOut.phase === 'happy_dance' ? Math.sin(ckOut.phaseT * Math.PI) * 0.42 : 0;
+      const tx = -2.95 + orbit * 1.1;
+      const ty = 2.05;
+      const tz = 3.55 - Math.abs(orbit) * 0.5;
+      const k = 1 - Math.exp(-wallDt * 6.5);
+      this.camPosX += (tx - this.camPosX) * k;
+      this.camPosY += (ty - this.camPosY) * k;
+      this.camPosZ += (tz - this.camPosZ) * k;
+      this.camLookX += (-0.95 - this.camLookX) * k;
+      this.camLookY += (1.05 - this.camLookY) * k;
+      this.camLookZ += (-0.15 - this.camLookZ) * k;
+      this.camera.position.set(this.camPosX, this.camPosY, this.camPosZ);
+      this.camera.lookAt(this.camLookX, this.camLookY, this.camLookZ);
+      this.camera.rotation.z = 0;
+    } else if (this.cameraMode === 'first') {
       this.cockpit.group.visible = true;
       this.playerRig.root.visible = false;
       this.camInit = false;
@@ -1562,9 +1921,15 @@ export class GameEngine {
     } else {
       this.cockpit.group.visible = false;
       this.playerRig.root.visible = true;
-      // Scene geometry is rendered relative to the rider (road offset -playerX),
-      // so the rig lives at scene x=0 and stays locked to its true lane/road offset.
       this.playerRig.root.position.set(0, airY, 0);
+      const rideAnim = this.phys.crashed ? 'crash'
+        : this.cheerTimer > 0 ? 'cheer'
+        : this.warnFlinchTimer > 0 ? 'warn_flinch'
+        : this.actionState.airborne ? 'jump'
+        : this.landTimer > 0 ? 'land'
+        : this.phys.wheelieActive ? 'wheelie'
+        : 'ride';
+      this.playerRig.setAnimState(rideAnim, 0);
       this.playerRig.update(dtVis, {
         speedKmh,
         steer: this.input.steer,
@@ -1581,7 +1946,7 @@ export class GameEngine {
     }
 
     // Optional live rear-view mirror (throttled 30 Hz on Med/High)
-    if (this.cameraMode === 'first') {
+    if (this.cameraMode === 'first' && !ckActive) {
       this.mirror.render(this.renderer, this.raceScene, this.cockpit.group, this.phys.x, this.save.settings.liveMirror);
     }
 

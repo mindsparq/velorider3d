@@ -29,6 +29,9 @@ export function createDefaultSettings(): UserSettings {
     sfxVolume: 0.85,
     musicVolume: 0.55,
     riderVoice: 'female',
+    voiceEnabled: true,
+    voiceVolume: 0.9,
+    voiceLang: 'en',
     muted: false,
     lang: 'en',
     showFps: true
@@ -62,6 +65,8 @@ export function createDefaultSave(): PlayerSave {
     totalDistanceKm: 0,
     bestRiotScore: 0,
     blasterLevel: 0,
+    riderLevel: 1,
+    riderXp: 0,
     settings: createDefaultSettings(),
     lastRaceConfig: {
       mode: 'endless',
@@ -95,6 +100,8 @@ export function sanitizeSave(raw: unknown): PlayerSave {
     totalDistanceKm: Number.isFinite(r.totalDistanceKm) ? Math.max(0, r.totalDistanceKm!) : 0,
     bestRiotScore: Number.isFinite(r.bestRiotScore) ? Math.max(0, Math.floor(r.bestRiotScore!)) : 0,
     blasterLevel: Number.isFinite(r.blasterLevel) ? Math.max(0, Math.min(5, Math.floor(r.blasterLevel!))) : 0,
+    riderLevel: Number.isFinite(r.riderLevel) ? Math.max(1, Math.floor(r.riderLevel!)) : 1,
+    riderXp: Number.isFinite(r.riderXp) ? Math.max(0, Math.floor(r.riderXp!)) : 0,
     settings: {
       ...def.settings,
       ...(r.settings && typeof r.settings === 'object' ? r.settings : {}),
@@ -113,7 +120,16 @@ export function sanitizeSave(raw: unknown): PlayerSave {
       musicVolume: r.settings && Number.isFinite((r.settings as { musicVolume?: number }).musicVolume)
         ? Math.max(0, Math.min(1, (r.settings as { musicVolume: number }).musicVolume))
         : def.settings.musicVolume,
-      riderVoice: r.settings && (r.settings as { riderVoice?: string }).riderVoice === 'male' ? 'male' : 'female'
+      riderVoice: r.settings && (r.settings as { riderVoice?: string }).riderVoice === 'male' ? 'male' : 'female',
+      voiceEnabled: r.settings && typeof (r.settings as { voiceEnabled?: boolean }).voiceEnabled === 'boolean'
+        ? (r.settings as { voiceEnabled: boolean }).voiceEnabled
+        : def.settings.voiceEnabled,
+      voiceVolume: r.settings && Number.isFinite((r.settings as { voiceVolume?: number }).voiceVolume)
+        ? Math.max(0, Math.min(1, (r.settings as { voiceVolume: number }).voiceVolume))
+        : def.settings.voiceVolume,
+      voiceLang: r.settings && ['en', 'ne', 'hi'].includes((r.settings as { voiceLang?: string }).voiceLang ?? '')
+        ? (r.settings as { voiceLang: UserSettings['voiceLang'] }).voiceLang
+        : def.settings.voiceLang
     },
     lastRaceConfig: {
       ...def.lastRaceConfig,
@@ -147,4 +163,28 @@ export function exportSaveJson(save: PlayerSave): string {
 export function importSaveJson(jsonText: string): PlayerSave {
   const parsed = JSON.parse(jsonText);
   return sanitizeSave(parsed);
+}
+
+/** XP required to advance from `level` to `level + 1`. */
+export function xpForNextLevel(level: number): number {
+  return Math.max(1, Math.floor(level)) * 250;
+}
+
+/** Award XP to the rider, advancing one or more levels when thresholds are crossed. */
+export function awardRiderXp(
+  save: PlayerSave,
+  xpGain: number
+): { leveledUp: boolean; newLevel: number; xpToNext: number } {
+  const gain = Math.max(0, Math.floor(xpGain));
+  let level = Math.max(1, Math.floor(save.riderLevel ?? 1));
+  let xp = Math.max(0, Math.floor(save.riderXp ?? 0)) + gain;
+  let leveledUp = false;
+  while (xp >= xpForNextLevel(level)) {
+    xp -= xpForNextLevel(level);
+    level += 1;
+    leveledUp = true;
+  }
+  save.riderLevel = level;
+  save.riderXp = xp;
+  return { leveledUp, newLevel: level, xpToNext: xpForNextLevel(level) - xp };
 }

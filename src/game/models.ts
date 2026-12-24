@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BlasterCannon } from './cannons';
 import { BIKE_CANNON_MOUNT } from './camera';
+import { SkinnedRiderRig, type RiderAnimState } from './skinned-rider';
 
 /**
  * Procedural clean-room 3D models for the player motorcycle and human rider.
@@ -496,13 +497,17 @@ export class PlayerRig {
   public readonly root = new THREE.Group();
   public readonly bike: MotorcycleModel;
   public rider: RiderModel;
+  public skinnedRider: SkinnedRiderRig;
   private lastPaint = '';
   private lastGlove = '';
   private wheelieGroup = new THREE.Group();
   private leanGroup = new THREE.Group();
+  private riderOffsetGroup = new THREE.Group();
   private wheelSpin = 0;
   private time = 0;
   private crashRoll = 0;
+  private animState: RiderAnimState = 'ride';
+  private animStateT = 0;
 
   constructor(opts: PlayerRigOptions) {
     this.root.add(this.leanGroup);
@@ -511,9 +516,20 @@ export class PlayerRig {
     // Pivot wheelies around the rear tyre contact patch (z = +0.82) so the front lifts
     this.bike.root.position.z = -0.82;
     this.wheelieGroup.add(this.bike.root);
-    // Rider slightly inside the bike hierarchy so bike + rider move together
+    // Procedural rider shown immediately on frame 0 as fallback while rider.glb loads.
     this.rider = buildRider({ paintHex: opts.paintHex, gloveHex: opts.gloveHex, pose: 'riding' });
     this.bike.root.add(this.rider.root);
+    // Dismountable external Mixamo skinned 3D rider lives under root (world-aligned to bike patch).
+    this.root.add(this.riderOffsetGroup);
+    this.skinnedRider = new SkinnedRiderRig({
+      paintHex: opts.paintHex,
+      gloveHex: opts.gloveHex,
+      onReady: () => {
+        this.rider.root.visible = false;
+        this.skinnedRider.root.visible = true;
+      }
+    });
+    this.riderOffsetGroup.add(this.skinnedRider.root);
     this.lastPaint = opts.paintHex;
     this.lastGlove = opts.gloveHex;
     this.root.visible = false;
@@ -537,7 +553,20 @@ export class PlayerRig {
     this.bike.cannons = nb.cannons;
     this.wheelieGroup.add(nb.root);
     this.rider = buildRider({ paintHex, gloveHex, pose: 'riding' });
+    this.rider.root.visible = !this.skinnedRider.isLoaded();
     nb.root.add(this.rider.root);
+    this.skinnedRider.setColors(paintHex, gloveHex);
+  }
+
+  public setAnimState(state: RiderAnimState, stateT = 0): void {
+    this.animState = state;
+    this.animStateT = stateT;
+  }
+
+  /** Offset the rider off the bike during the Checkpoint dismount/dance sequence. */
+  public setDismountTransform(offsetX: number, offsetZ: number, yawRad: number): void {
+    this.riderOffsetGroup.position.set(offsetX, 0, offsetZ);
+    this.riderOffsetGroup.rotation.y = yawRad;
   }
 
   private disposeGroup(g: THREE.Object3D): void {
@@ -608,6 +637,34 @@ export class PlayerRig {
     this.rider.upper.rotation.x = -tuck * 0.30 + state.brake * 0.08 + breathe - state.wheeliePitch * 0.55;
     this.rider.upper.rotation.z = -state.leanRad * 0.35 + Math.sin(this.time * 1.3) * 0.006;
     this.rider.upper.rotation.y = state.steer * 0.04;
+
+    // Drive external Mixamo skinned 3D rider (keeps procedural rider hidden once ready)
+    if (this.skinnedRider.isLoaded()) {
+      const dismounted =
+        this.animState === 'dismount' ||
+        this.animState === 'walk_to_power' ||
+        this.animState === 'grab_power' ||
+        this.animState === 'happy_dance' ||
+        this.animState === 'remount';
+      if (!dismounted) {
+        this.riderOffsetGroup.position.set(0, -state.leanRad * 0.08, 0);
+        this.riderOffsetGroup.rotation.set(state.wheeliePitch * 0.9, state.steer * 0.045, state.leanRad);
+      } else {
+        this.riderOffsetGroup.rotation.x = 0;
+        this.riderOffsetGroup.rotation.z = 0;
+      }
+      this.skinnedRider.update({
+        dt,
+        state: state.crashed ? 'crash' : this.animState,
+        stateT: this.animStateT,
+        speedKmh: state.speedKmh,
+        steer: state.steer,
+        throttle: state.throttle,
+        brake: state.brake,
+        leanRad: state.leanRad,
+        wheeliePitch: state.wheeliePitch
+      });
+    }
 
     // Brake light glow
     this.bike.tailMat.emissiveIntensity = state.brake > 0.1 ? 3.2 : 1.25;

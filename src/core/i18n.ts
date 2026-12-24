@@ -93,6 +93,15 @@ const EN = {
   music: 'Music',
   musicVolume: 'Music Volume',
   riderVoice: 'Rider Voice',
+  voiceEnabled: 'Voice Reactions',
+  voiceLang: 'Voice Language',
+  voiceVolume: 'Voice Volume',
+  sfxVolume: 'SFX Volume',
+  levelUp: 'LEVEL UP!',
+  checkpointRank: 'RANK',
+  skipHint: 'Tap / Space to skip',
+  megaPower: 'MEGA POWER!',
+  riderLevel: 'LV',
   voiceFemale: 'Female',
   voiceMale: 'Male',
   banterRider: 'RIDER',
@@ -115,7 +124,9 @@ export type I18nKey =
   | 'camera' | 'camFirst' | 'camThird' | 'camCine' | 'hull' | 'shield' | 'nitro' | 'blaster' | 'coins' | 'drones'
   | 'air' | 'crosswalkAlert' | 'wrecked' | 'pedestrian' | 'actionBreakdown' | 'steering' | 'steerTouch'
   | 'steerButtons' | 'steerTilt' | 'tiltSensitivity' | 'fireIntensity' | 'autoFire' | 'music' | 'musicVolume'
-  | 'riderVoice' | 'voiceFemale' | 'voiceMale' | 'banterRider' | 'banterEnemy' | 'viewFromAbove'
+  | 'riderVoice' | 'voiceEnabled' | 'voiceLang' | 'voiceVolume' | 'sfxVolume'
+  | 'levelUp' | 'checkpointRank' | 'skipHint' | 'megaPower' | 'riderLevel'
+  | 'voiceFemale' | 'voiceMale' | 'banterRider' | 'banterEnemy' | 'viewFromAbove'
   | 'droneScout' | 'droneGunship' | 'droneMortar'
   | 'controlsHint';
 
@@ -212,6 +223,15 @@ const NE: Record<I18nKey, string> = {
   music: 'संगीत',
   musicVolume: 'संगीत भोल्युम',
   riderVoice: 'राइडर आवाज',
+  voiceEnabled: 'आवाज प्रतिक्रिया',
+  voiceLang: 'आवाज भाषा',
+  voiceVolume: 'आवाज भोल्युम',
+  sfxVolume: 'SFX भोल्युम',
+  levelUp: 'लेभल अप!',
+  checkpointRank: 'र्याङ्क',
+  skipHint: 'स्किप गर्न ट्याप / Space',
+  megaPower: 'मेगा पावर!',
+  riderLevel: 'LV',
   voiceFemale: 'महिला',
   voiceMale: 'पुरुष',
   banterRider: 'राइडर',

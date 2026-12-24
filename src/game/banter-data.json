@@ -1,152 +1,279 @@
 {
   "lines": [
-    { "id": "r_start_1", "speaker": "rider", "text": "Let's ride! Woo hoo!" },
-    { "id": "r_start_2", "speaker": "rider", "text": "Engine hot, ego hotter! Move over, road!" },
-    { "id": "r_start_3", "speaker": "rider", "text": "Another day, another race. Let's go!" },
+    { "id": "r_start_1", "speaker": "rider", "mood": "normal", "text": "Alright, engine sounds clean... let's roll out.", "ne": "ल है, बाइक रेडी छ... अब हिँडौँ।", "hi": "चलो, बाइक बढ़िया लग रही है... निकलते हैं।" },
+    { "id": "r_start_2", "speaker": "rider", "mood": "excited", "text": "Copy that, rolling out now. Open road ahead!", "ne": "बुझें, अब निस्किएँ। बाटो खुल्ला छ!", "hi": "समझ गया, निकल रहा हूँ। आगे खुला रास्ता है!" },
+    { "id": "r_start_3", "speaker": "rider", "mood": "normal", "text": "Deep breath... let's make this a clean run.", "ne": "सास फेर... आज राम्रो राइड गरौँ।", "hi": "गहरी साँस... चलो आज बढ़िया राइड करते हैं।" },
+    { "id": "r_start_4", "speaker": "rider", "mood": "happy", "text": "Helmet locked, throttle ready. See you at the checkpoint.", "ne": "हेल्मेट लाग्यो, तयार छु। चेकप्वाइन्टमा भेटौँला।", "hi": "हेलमेट सेट, रेडी हूँ। चेकपॉइंट पर मिलते हैं।" },
 
-    { "id": "r_argue_1", "speaker": "rider", "text": "Hey! You flying tin can! Stop laughing!" },
-    { "id": "r_argue_2", "speaker": "rider", "text": "You call that firing? My grandma shoots harder!" },
-    { "id": "r_argue_3", "speaker": "rider", "text": "Come down here and say that, you glorified blender!" },
-    { "id": "r_argue_4", "speaker": "rider", "text": "Ha! Is that all you've got? I'm still riding!" },
-    { "id": "r_argue_5", "speaker": "rider", "text": "You talk too much for a washing machine!" },
-    { "id": "r_argue_6", "speaker": "rider", "text": "I am not a shopping cart! I am a rocket on two wheels!" },
-    { "id": "r_argue_7", "speaker": "rider", "text": "Keep laughing, robot! I am taking your lunch money!" },
-    { "id": "r_argue_8", "speaker": "rider", "text": "Ha ha ha! Nice shot, sparky! Now try again!" },
-    { "id": "r_argue_9", "speaker": "rider", "text": "You fly like a brick! Ha ha ha!" },
+    { "id": "c_start_1", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Radio check — you're loud and clear. Watch the traffic flow and have fun out there." },
+    { "id": "c_start_2", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Telemetry is green. First checkpoint's at one point five K — bring it in hot." },
 
-    { "id": "r_veh_1", "speaker": "rider", "text": "Boom! Scrap metal!" },
-    { "id": "r_veh_2", "speaker": "rider", "text": "Who's next? Step right up!" },
-    { "id": "r_veh_3", "speaker": "rider", "text": "Ha! That's one less traffic jam!" },
+    { "id": "r_warn_1", "speaker": "rider", "mood": "urgent", "text": "Whoa, hey! Watch out!", "ne": "ओहो, ए! होसियार!", "hi": "अरे, अरे! बचके!" },
+    { "id": "r_warn_2", "speaker": "rider", "mood": "urgent", "text": "Hey! Right in front of me!", "ne": "ए! ठ्याक्कै अगाडि आयो!", "hi": "अरे! बिल्कुल सामने आ गया!" },
+    { "id": "r_warn_3", "speaker": "rider", "mood": "urgent", "text": "Careful, careful — hard left!", "ne": "बच है, बच — साइड काट!", "hi": "संभल के, संभल के — साइड में!" },
+    { "id": "r_warn_4", "speaker": "rider", "mood": "urgent", "text": "Whoa! Did not see him brake!", "ne": "बाफ रे! एक्कासी ब्रेक हान्यो!", "hi": "अरे बाप रे! अचानक ब्रेक मार दिया!" },
 
-    { "id": "r_drone_1", "speaker": "rider", "text": "Drone down! Who wants some?" },
-    { "id": "r_drone_2", "speaker": "rider", "text": "Zapped your little friend! Ha ha ha!" },
-    { "id": "r_drone_3", "speaker": "rider", "text": "Boom! Flying trash can, recycled!" },
+    { "id": "r_rel_1", "speaker": "rider", "mood": "happy", "text": "Phew... barely cleared that.", "ne": "उफ्... झन्डै जोगियो यार।", "hi": "उफ़... बाल-बाल निकल गए।" },
+    { "id": "r_rel_2", "speaker": "rider", "mood": "happy", "text": "Okay, okay — still on two wheels. Heart's racing.", "ne": "ठिक छ, ठिक छ — मुटु ढुकढुक भयो!", "hi": "ठीक है, ठीक है — दिल की धड़कन बढ़ गई!" },
+    { "id": "r_rel_3", "speaker": "rider", "mood": "normal", "text": "That was way too tight. Back in rhythm.", "ne": "धेरै नजिक पुग्यो। ल अब सम्हालियो।", "hi": "बहुत क़रीब से निकला। चलो वापस लय में।" },
+    { "id": "r_rel_4", "speaker": "rider", "mood": "happy", "text": "Not today! Still rolling clean.", "ne": "आज छोडिन्न! अझै ठिक छ।", "hi": "आज नहीं! अभी भी स्मूद चल रहा हूँ।" },
 
-    { "id": "r_zap_1", "speaker": "rider", "text": "Ouch! You overgrown mosquito!" },
-    { "id": "r_zap_2", "speaker": "rider", "text": "Argh! That stings, you flying trash can!" },
-    { "id": "r_zap_3", "speaker": "rider", "text": "Hey! Watch the paint, you sparkler!" },
+    { "id": "r_hit_1", "speaker": "rider", "mood": "pain", "text": "Ugh! Clipped that pretty hard.", "ne": "ऐया! मज्जाले लाग्यो नि!", "hi": "आह! ज़ोर से लग गया!" },
+    { "id": "r_hit_2", "speaker": "rider", "mood": "pain", "text": "Ow! My mirror nearly came off!", "ne": "उफ्! ऐना झन्डै उड्यो!", "hi": "अरे! शीशा उड़ते-उड़ते बचा!" },
+    { "id": "r_hit_3", "speaker": "rider", "mood": "pain", "text": "Damn, that rattled the handlebars.", "ne": "ओहो, ह्यान्डल मज्जाले हल्लियो!", "hi": "ओह, पूरा हैंडल हिल गया!" },
+    { "id": "r_hit_4", "speaker": "rider", "mood": "pain", "text": "Okay, shake it off — keep your eyes up.", "ne": "ल सम्हाल... अगाडि ध्यान दे।", "hi": "चलो संभालो... नज़र आगे रखो।" },
 
-    { "id": "r_hit_1", "speaker": "rider", "text": "Oof! Who put that there?" },
-    { "id": "r_hit_2", "speaker": "rider", "text": "My spine! My beautiful spine!" },
-    { "id": "r_hit_3", "speaker": "rider", "text": "Agh! Road, you traitor!" },
+    { "id": "r_rec_1", "speaker": "rider", "mood": "normal", "text": "Yeah, bike feels fine. Back on pace.", "ne": "बाइक ठिक छ। फेरि स्पिडमा आएँ।", "hi": "बाइक ठीक है। वापस रफ़्तार में।" },
+    { "id": "r_rec_2", "speaker": "rider", "mood": "happy", "text": "Alright, recovered nicely. Focus up.", "ne": "ल राम्रोसँग सम्हालियो। ध्यान दिउँ।", "hi": "बढ़िया संभल गया। अब फोकस।" },
+    { "id": "r_rec_3", "speaker": "rider", "mood": "normal", "text": "That woke me up. No more mistakes.", "ne": "अब त ब्युँझियो यार। गल्ती नगरौँ।", "hi": "अब नींद खुल गई! अब कोई ग़लती नहीं।" },
 
-    { "id": "r_near_1", "speaker": "rider", "text": "Sorry! Coming through!" },
-    { "id": "r_near_2", "speaker": "rider", "text": "Excuse me, madam! Whoa!" },
+    { "id": "r_crash_1", "speaker": "rider", "mood": "pain", "text": "Oh no, no, no! Watch out!", "ne": "अरे होइन, होइन! लडियो!", "hi": "अरे नहीं, नहीं! गया!" },
+    { "id": "r_crash_2", "speaker": "rider", "mood": "pain", "text": "Argh! I couldn't clear it in time!", "ne": "ऐया! टाइममै काट्न सकिएन!", "hi": "आह! टाइम पर नहीं मोड़ पाया!" },
+    { "id": "r_crash_3", "speaker": "rider", "mood": "pain", "text": "Ugh... that hurt. Bike is down.", "ne": "उफ्... साह्रै दुख्यो। बाइक लड्यो।", "hi": "उफ़... बहुत लगा। बाइक गिर गई।" },
 
-    { "id": "r_jump_1", "speaker": "rider", "text": "Yeehaw! I'm flying!" },
-    { "id": "r_jump_2", "speaker": "rider", "text": "Woo hoo! Look at me go!" },
-    { "id": "r_jump_3", "speaker": "rider", "text": "Wheee! I mean, take that!" },
+    { "id": "r_zap_1", "speaker": "rider", "mood": "urgent", "text": "Ah! Drone got a lock on me!", "ne": "ऐया! ड्रोनले ठ्याक्कै हान्यो!", "hi": "आह! ड्रोन ने निशाना लगा लिया!" },
+    { "id": "r_zap_2", "speaker": "rider", "mood": "urgent", "text": "Whoa, felt that shock! Taking evasive line.", "ne": "ओहो, झट्का लाग्यो! लेन बदलौँ।", "hi": "ओह, झटका लगा! लेन बदलनी होगी।" },
+    { "id": "r_zap_3", "speaker": "rider", "mood": "urgent", "text": "Stop shooting at my bike, seriously!", "ne": "मेरो बाइकमा नहान् न यार!", "hi": "मेरी बाइक पर मारना बंद करो!" },
 
-    { "id": "r_pow_1", "speaker": "rider", "text": "Sweet! Nitro time!" },
-    { "id": "r_pow_2", "speaker": "rider", "text": "Shield up! Try me now!" },
-    { "id": "r_pow_3", "speaker": "rider", "text": "Oh yeah, shiny! Let's go!" },
+    { "id": "r_jump_1", "speaker": "rider", "mood": "excited", "text": "Here we go — lift off!", "ne": "ल है — हावामा उडियो!", "hi": "ये लो — उड़ गए ऊपर!" },
+    { "id": "r_jump_2", "speaker": "rider", "mood": "excited", "text": "Whoa, nice air off that ramp!", "ne": "वाह, क्या मज्जाले उफ्रियो!", "hi": "वाह, क्या शानदार जंप था!" },
+    { "id": "r_jump_3", "speaker": "rider", "mood": "happy", "text": "Up we go — keep it straight.", "ne": "माथि गयो — सिधा राख है।", "hi": "ऊपर गए — बस सीधा रखना।" },
+    { "id": "r_jump_4", "speaker": "rider", "mood": "excited", "text": "Oh yeah! Getting some height!", "ne": "आहा! मज्जाले माथि पुग्यो!", "hi": "वाह! काफ़ी ऊपर गए!" },
 
-    { "id": "r_over_1", "speaker": "rider", "text": "Eat my dust!" },
-    { "id": "r_over_2", "speaker": "rider", "text": "Catch me if you can!" },
+    { "id": "r_air_1", "speaker": "rider", "mood": "happy", "text": "Man, that hangtime feels awesome.", "ne": "हावामा तैरिँदा क्या मज्जा आउने!", "hi": "हवा में तैरने का मज़ा ही अलग है!" },
+    { "id": "r_air_2", "speaker": "rider", "mood": "normal", "text": "Line up the tires... easy does it.", "ne": "चक्का सिधा राखौँ... आरामले।", "hi": "टायर सीधे रखो... आराम से।" },
+    { "id": "r_air_3", "speaker": "rider", "mood": "happy", "text": "Everything looks so quiet from up here.", "ne": "माथिबाट त पूरै शान्त देखिन्छ नि।", "hi": "ऊपर से तो सब शांत लगता है।" },
 
-    { "id": "r_low_1", "speaker": "rider", "text": "Still standing! I am not giving up!" },
-    { "id": "r_crash_1", "speaker": "rider", "text": "Ouch! That's gonna leave a mark!" },
-    { "id": "r_crash_2", "speaker": "rider", "text": "Nooo! My bike! You flying hairdryer!" },
-    { "id": "r_win_1", "speaker": "rider", "text": "Yes! Victory! Who's laughing now?" },
+    { "id": "r_land_1", "speaker": "rider", "mood": "happy", "text": "Smooth touchdown. Suspension held up.", "ne": "एकदम स्मूथ ल्यान्ड भयो।", "hi": "एकदम स्मूद लैंडिंग हुई।" },
+    { "id": "r_land_2", "speaker": "rider", "mood": "happy", "text": "Nailed it! Straight back on the throttle.", "ne": "सही ल्यान्डिङ! फेरि ग्यास दिउँ।", "hi": "बढ़िया लैंड किया! वापस रेस दो।" },
+    { "id": "r_land_3", "speaker": "rider", "mood": "normal", "text": "Touchdown — good, both tires planted.", "ne": "ल जमिनमा आइपुगियो, ठिक छ।", "hi": "जमीन पर आ गए, सब ठीक है।" },
 
-    { "id": "e_start_1", "speaker": "enemy", "actor": "enemy_m", "text": "Mwa ha ha ha! Another hero on two wheels!" },
-    { "id": "e_start_2", "speaker": "enemy", "actor": "enemy_f", "text": "Look! A little biker! How cute! Ha ha ha!" },
-    { "id": "e_laugh_1", "speaker": "enemy", "actor": "enemy_m", "text": "Bwa ha ha ha! Is that your fast face?" },
-    { "id": "e_laugh_2", "speaker": "enemy", "actor": "enemy_f", "text": "Ha ha ha ha! You ride like a shopping cart!" },
+    { "id": "r_stunt_1", "speaker": "rider", "mood": "excited", "text": "Holding that front wheel up nicely!", "ne": "वाह, अगाडिको चक्का क्या उठ्यो!", "hi": "वाह, क्या बढ़िया व्हीली लगी है!" },
+    { "id": "r_stunt_2", "speaker": "rider", "mood": "happy", "text": "Balance feels dialed in right now.", "ne": "आज त ब्यालेन्स गजब छ।", "hi": "आज तो बैलेंस कमाल का है।" },
+    { "id": "r_stunt_3", "speaker": "rider", "mood": "excited", "text": "Look at that wheelie — pure control.", "ne": "हेर् न यो ह्विली — पूरा कन्ट्रोल!", "hi": "देखो ये व्हीली — पूरा कंट्रोल!" },
 
-    { "id": "e_argue_1", "speaker": "enemy", "actor": "enemy_m", "text": "And you talk too much for a motorcycle!" },
-    { "id": "e_argue_2", "speaker": "enemy", "actor": "enemy_f", "text": "Oh please! My grandma rides faster than you!" },
-    { "id": "e_argue_3", "speaker": "enemy", "actor": "enemy_m", "text": "Lunch money? Ha! You are funny, biker!" },
-    { "id": "e_argue_4", "speaker": "enemy", "actor": "enemy_f", "text": "A rocket? More like a hairdryer with delusions!" },
-    { "id": "e_argue_5", "speaker": "enemy", "actor": "enemy_m", "text": "Blender? Ha ha ha! I am a flying death machine!" },
-    { "id": "e_argue_6", "speaker": "enemy", "actor": "enemy_f", "text": "Stay still, you annoying little wheelie rider!" },
-    { "id": "e_argue_7", "speaker": "enemy", "actor": "enemy_m", "text": "Keep laughing! It makes the zap sweeter! Ha ha ha!" },
-    { "id": "e_argue_8", "speaker": "enemy", "actor": "enemy_f", "text": "A brick? At least I can fly, helmet head!" },
-    { "id": "e_argue_9", "speaker": "enemy", "actor": "enemy_m", "text": "Microwave? Ha! I am the king of the sky!" },
+    { "id": "r_near_1", "speaker": "rider", "mood": "normal", "text": "That was close — real close.", "ne": "झन्डै छोयो यार, साह्रै नजिक।", "hi": "बहुत क़रीब था यार, बाल-बाल बचे।" },
+    { "id": "r_near_2", "speaker": "rider", "mood": "happy", "text": "Threaded right through the gap!", "ne": "ठ्याक्कै ग्यापबाट सट्ट छिर्यो!", "hi": "बिल्कुल गैप से मक्खन निकला!" },
+    { "id": "r_near_3", "speaker": "rider", "mood": "urgent", "text": "Whoa, inches to spare there!", "ne": "ओहो, एक इन्च मात्रै बाँकी थियो!", "hi": "अरे, बस इंच भर से बचा!" },
+    { "id": "r_near_4", "speaker": "rider", "mood": "happy", "text": "Clean squeeze, didn't even touch paint.", "ne": "कस्तो सफा निस्कियो!", "hi": "कितना साफ़ निकल गया!" },
 
-    { "id": "e_veh_1", "speaker": "enemy", "actor": "enemy_m", "text": "Hey! That was my cousin's car, you maniac!" },
-    { "id": "e_veh_2", "speaker": "enemy", "actor": "enemy_f", "text": "You'll pay for that! Those cars are expensive!" },
-    { "id": "e_veh_3", "speaker": "enemy", "actor": "enemy_m", "text": "Oh no! My insurance premium! Ha ha, wait, no!" },
+    { "id": "r_pow_1", "speaker": "rider", "mood": "happy", "text": "Grabbed a cell — feeling good.", "ne": "सेल मिल्यो — दामी छ।", "hi": "सेल मिल गया — बढ़िया है।" },
+    { "id": "r_pow_2", "speaker": "rider", "mood": "normal", "text": "Shield topped up. That helps.", "ne": "ढाल फुल हुँदैछ, काम लाग्छ।", "hi": "शील्ड बढ़ गई, काम आएगी।" },
+    { "id": "r_pow_3", "speaker": "rider", "mood": "happy", "text": "Extra juice in the tank, let's use it.", "ne": "नाइट्रो आयो, अब रफ्तार बढाउँ।", "hi": "नाइट्रो मिल गया, अब खींचते हैं।" },
 
-    { "id": "e_drone_1", "speaker": "enemy", "actor": "enemy_m", "text": "You broke my drone, you brute!" },
-    { "id": "e_drone_2", "speaker": "enemy", "actor": "enemy_f", "text": "That drone cost me a fortune, you hooligan!" },
-    { "id": "e_drone_3", "speaker": "enemy", "actor": "enemy_m", "text": "Revenge! I will zap you into next week!" },
+    { "id": "r_mega_1", "speaker": "rider", "mood": "excited", "text": "Oh yeah! Full power surge — let's fly!", "ne": "आहा! फुल पावर आयो — अब उडौँ!", "hi": "वाह! फुल पावर आ गई — चलो उड़ते हैं!" },
+    { "id": "r_mega_2", "speaker": "rider", "mood": "excited", "text": "Everything's lit up — maximum boost!", "ne": "सबै चार्ज फुल भयो — क्या मज्जा!", "hi": "सब फुल चार्ज — ज़बरदस्त बूस्ट!" },
+    { "id": "r_mega_3", "speaker": "rider", "mood": "happy", "text": "That hit the spot — unstoppable right now.", "ne": "यही चाहिएको थियो — अब कसले रोक्छ!", "hi": "यही चाहिए था — अब कौन रोकेगा!" },
 
-    { "id": "e_zap_1", "speaker": "enemy", "actor": "enemy_m", "text": "Mwa ha ha! Fried biker! Shocking, isn't it?" },
-    { "id": "e_zap_2", "speaker": "enemy", "actor": "enemy_f", "text": "Ha ha ha ha! Feel the volts, little rider!" },
+    { "id": "r_dance_1", "speaker": "rider", "mood": "happy", "text": "Checkpoint cleared! Mega power secured — time to celebrate!", "ne": "चेकप्वाइन्ट पार! मेगा पावर मिल्यो — एकछिन नाचौँ!", "hi": "चेकपॉइंट पार! मेगा पावर मिल गया — थोड़ा जश्न तो बनता है!" },
+    { "id": "r_dance_2", "speaker": "rider", "mood": "excited", "text": "Yeah! Full shield, fresh nitro — best pit stop ever!", "ne": "वाह! फुल ढाल, फुल नाइट्रो — दामी पिट स्टप!", "hi": "वाह! फुल शील्ड, नया नाइट्रो — क्या पिट स्टॉप है!" },
+    { "id": "r_dance_3", "speaker": "rider", "mood": "happy", "text": "Got it! Feeling awesome — alright, back on the bike!", "ne": "पाइयो! मज्जा आयो — ल अब फेरि दौडौँ!", "hi": "मिल गया! मज़ा आ गया — चलो अब फिर से निकलते हैं!" },
 
-    { "id": "e_hit_1", "speaker": "enemy", "actor": "enemy_m", "text": "Ha ha ha ha! Ten out of ten belly flop!" },
-    { "id": "e_hit_2", "speaker": "enemy", "actor": "enemy_f", "text": "Ooh! Smooth move, genius! Ha ha ha!" },
-    { "id": "e_ped_1", "speaker": "enemy", "actor": "enemy_f", "text": "Ha ha ha! Too close! Too close!" },
+    { "id": "r_lvl_1", "speaker": "rider", "mood": "excited", "text": "Yes! Level up! All that riding paid off!", "ne": "येस! लेभल अप! मिहिनेत रंग ल्यायो!", "hi": "येस! लेवल अप! मेहनत रंग लाई!" },
+    { "id": "r_lvl_2", "speaker": "rider", "mood": "happy", "text": "New level unlocked — feeling faster already.", "ne": "नयाँ लेभल खुल्यो — झन् तेज लाग्दैछ!", "hi": "नया लेवल अनलॉक — और तेज़ लग रहा है!" },
+    { "id": "r_lvl_3", "speaker": "rider", "mood": "excited", "text": "Boom! Moving up the ranks!", "ne": "दामी! र्याङ्क माथि गयो!", "hi": "धमाका! रैंक ऊपर गई!" },
 
-    { "id": "e_jump_1", "speaker": "enemy", "actor": "enemy_m", "text": "Jumping won't save you, biker!" },
-    { "id": "e_jump_2", "speaker": "enemy", "actor": "enemy_f", "text": "Wheee! I mean, get down here! Ha ha ha!" },
+    { "id": "r_over_1", "speaker": "rider", "mood": "happy", "text": "Clean pass.", "ne": "सफा ओभरटेक।", "hi": "साफ़ पास।" },
+    { "id": "r_over_2", "speaker": "rider", "mood": "normal", "text": "On your left — thanks.", "ne": "साइडबाट गएँ है।", "hi": "साइड से निकल रहा हूँ।" },
+    { "id": "r_over_3", "speaker": "rider", "mood": "happy", "text": "Nice and smooth past that one.", "ne": "मज्जाले पार भयो।", "hi": "बढ़िया स्मूद निकल गए।" },
 
-    { "id": "e_over_1", "speaker": "enemy", "actor": "enemy_m", "text": "Slow down, you lunatic!" },
-    { "id": "e_over_2", "speaker": "enemy", "actor": "enemy_f", "text": "Hey! No fair! My drone is rusty!" },
-    { "id": "e_pow_1", "speaker": "enemy", "actor": "enemy_f", "text": "Cheater! Put that shield down!" },
+    { "id": "r_combo_1", "speaker": "rider", "mood": "excited", "text": "Four in a row! We're locked in!", "ne": "लगातार ओभरटेक! रिदम दामी छ!", "hi": "लगातार पास! ग़ज़ब रिदम है!" },
+    { "id": "r_combo_2", "speaker": "rider", "mood": "excited", "text": "I'm in the zone right now — nobody's touching this pace.", "ne": "अहिले त पूरै फ्लोमा छु — क्या रफ्तार!", "hi": "अभी तो पूरे ज़ोन में हूँ — कोई टक्कर नहीं!" },
+    { "id": "r_combo_3", "speaker": "rider", "mood": "happy", "text": "Combo's climbing fast! Keep threading the needle.", "ne": "कम्बो बढ्दैछ! यस्तै चलाइरहौँ।", "hi": "कॉम्बो बढ़ रहा है! ऐसे ही निकालते रहो।" },
 
-    { "id": "e_low_1", "speaker": "enemy", "actor": "enemy_m", "text": "Finish him! Ha ha ha ha!" },
-    { "id": "e_win_1", "speaker": "enemy", "actor": "enemy_m", "text": "Game over, hero! Mwa ha ha ha ha!" },
-    { "id": "e_win_2", "speaker": "enemy", "actor": "enemy_f", "text": "Bye bye, biker! Ha ha ha ha ha!" },
-    { "id": "e_crash_1", "speaker": "enemy", "actor": "enemy_m", "text": "Ha ha ha ha! Somebody call a tow truck!" }
+    { "id": "r_veh_1", "speaker": "rider", "mood": "excited", "text": "Lane cleared! Keep moving.", "ne": "बाटो खुल्यो! अघि बढ।", "hi": "लेन साफ़! आगे बढ़ते रहो।" },
+    { "id": "r_veh_2", "speaker": "rider", "mood": "normal", "text": "Direct hit — straight through.", "ne": "ठ्याक्कै लाग्यो — सिधा जाऊ।", "hi": "सीधा लगा — निकल चलो।" },
+
+    { "id": "r_drone_1", "speaker": "rider", "mood": "excited", "text": "Got him! One less drone on our tail.", "ne": "खस्यो! एउटा ड्रोन घट्यो।", "hi": "गया! एक ड्रोन कम हुआ।" },
+    { "id": "r_drone_2", "speaker": "rider", "mood": "happy", "text": "Scratch one hostile. Sky's looking clearer.", "ne": "ड्रोन समाप्त। माथि खाली भयो।", "hi": "एक दुश्मन साफ़। आसमान खुला।" },
+    { "id": "r_drone_3", "speaker": "rider", "mood": "excited", "text": "Clean shot — knocked right out of the air!", "ne": "क्या सट! हावामै खसाइदिएँ!", "hi": "क्या शॉट! हवा में ही गिरा दिया!" },
+
+    { "id": "r_low_1", "speaker": "rider", "mood": "urgent", "text": "Hull's taking a beating — gotta play this smart.", "ne": "बाइक कमजोर भयो — अलि सम्हालेर चलाऊँ।", "hi": "बाइक कमज़ोर है — थोड़ा संभलकर।" },
+    { "id": "r_low_2", "speaker": "rider", "mood": "urgent", "text": "One more hard hit and I'm done. Watch for a repair kit.", "ne": "अब अर्को चोट थेग्दैन। रिपेयर किट हेरौँ।", "hi": "एक और झटका नहीं सह पाऊँगा। रिपेयर किट ढूँढो।" },
+
+    { "id": "r_spd150_1", "speaker": "rider", "mood": "excited", "text": "Passing one fifty — wind's really picking up now.", "ne": "डेढ सय कट्यो — हावा मज्जाले चल्यो।", "hi": "डेढ़ सौ पार — हवा तेज़ हो गई।" },
+    { "id": "r_spd150_2", "speaker": "rider", "mood": "happy", "text": "One fifty km an hour, feels effortless on this bike.", "ne": "डेढ सयको स्पिड, बाइक त मक्खन छ।", "hi": "डेढ़ सौ की रफ़्तार, बाइक मक्खन चल रही है।" },
+    { "id": "r_spd200_1", "speaker": "rider", "mood": "excited", "text": "Two hundred! Tunnel vision kicking in — love this rush!", "ne": "दुई सय! क्या थ्रिल छ यार!", "hi": "दो सौ! क्या थ्रिल आ रहा है!" },
+    { "id": "r_spd200_2", "speaker": "rider", "mood": "urgent", "text": "Over two hundred — gotta stay laser focused.", "ne": "दुई सय माथि पुग्यो — पूरा फोकस।", "hi": "दो सौ के ऊपर — पूरा ध्यान आगे।" },
+    { "id": "r_spd250_1", "speaker": "rider", "mood": "excited", "text": "Two fifty! Everything's just a blur right now!", "ne": "अढाई सय! सब धमिलो भइसक्यो!", "hi": "ढाई सौ! सब कुछ धुँधला हो रहा है!" },
+
+    { "id": "c_rain_1", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Heads up, asphalt's slick out there — brake a little earlier than usual." },
+    { "id": "r_rain_1", "speaker": "rider", "mood": "normal", "text": "Copy that, rain's hitting the visor hard. Going easy on the brakes.", "ne": "बुझें, पानी भाइजरमा पर्यो। ब्रेक अलि चाँडै लाउँछु।", "hi": "समझ गया, वाइज़र पर बारिश पड़ रही है। ब्रेक पहले लूँगा।" },
+    { "id": "r_rain_2", "speaker": "rider", "mood": "normal", "text": "Wet road makes this way trickier... tires are gripping okay though.", "ne": "भिजेको बाटो अलि गाह्रो छ... तर टायर ठिक छ।", "hi": "गीली सड़क मुश्किल है... पर टायर पकड़ रहे हैं।" },
+
+    { "id": "c_snow_1", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Visibility's dropping in the snow fog. Keep your high beam sharp." },
+    { "id": "r_snow_1", "speaker": "rider", "mood": "normal", "text": "Yeah, freezing out here! Holding a smooth line through the fog.", "ne": "बाफ रे, जाडो छ! कुहिरोमा आरामले चलाउँछु।", "hi": "अरे बड़ी ठंड है! कोहरे में आराम से निकालूँगा।" },
+
+    { "id": "c_night_1", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Night run looks clean on telemetry. Keep an eye on tail lights." },
+    { "id": "r_night_1", "speaker": "rider", "mood": "happy", "text": "Love riding at night — city lights just streak right past.", "ne": "रातको राइड त झनै दामी लाग्छ।", "hi": "रात में राइड करने का मज़ा ही अलग है।" },
+
+    { "id": "r_ww_1", "speaker": "rider", "mood": "urgent", "text": "Wrong way lane — headlights coming straight at me!", "ne": "विपरीत लेनमा छु — अगाडिबाट गाडी आयो!", "hi": "रॉन्ग साइड में हूँ — सामने से गाड़ी आ रही है!" },
+    { "id": "c_ww_1", "speaker": "crew", "actor": "crew", "mood": "urgent", "text": "Double points, sure — just don't get clipped by oncoming traffic!" },
+
+    { "id": "c_traf_1", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Traffic's bunching up ahead — look for the open shoulder lane." },
+    { "id": "r_traf_1", "speaker": "rider", "mood": "normal", "text": "See it. Weaving through cleanly, hang tight.", "ne": "देखें। बिस्तारै ग्यापबाट निस्कन्छु।", "hi": "देख रहा हूँ। आराम से गैप से निकलता हूँ।" },
+    { "id": "r_traf_2", "speaker": "rider", "mood": "urgent", "text": "Wall of cars here... gotta time this gap right.", "ne": "पुरै जाम जस्तो छ... सही मौका हेरौँ।", "hi": "काफ़ी भीड़ है... सही मौका देखकर निकलता हूँ।" },
+
+    { "id": "c_calm_1", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Smooth pace so far. You're right on schedule for the next checkpoint." },
+    { "id": "r_calm_1", "speaker": "rider", "mood": "happy", "text": "Feels effortless today. The bike's humming.", "ne": "आज त बाइक चलाउन क्या आनन्द छ।", "hi": "आज तो बाइक चलाने में बड़ा सुकून है।" },
+    { "id": "c_calm_2", "speaker": "crew", "actor": "crew", "mood": "normal", "text": "Remember to lean into the curves and keep that speed up past a hundred." },
+    { "id": "r_calm_2", "speaker": "rider", "mood": "normal", "text": "Got it — staying sharp, keeping the momentum.", "ne": "ल ठिक छ — ध्यान दिएकै छु।", "hi": "समझ गया — ध्यान है, स्पीड बनाए रखता हूँ।" },
+    { "id": "r_calm_3", "speaker": "rider", "mood": "happy", "text": "Nothing beats an open highway and a tuned engine.", "ne": "खुल्ला हाइवे र बाइकको आवाज — गजब!", "hi": "खुला हाइवे और इंजन की आवाज़ — लाजवाब!" },
+
+    { "id": "r_dbant_1", "speaker": "rider", "mood": "urgent", "text": "Heads up, drone buzzing right above the road!", "ne": "होसियार, माथि ड्रोन घुम्दैछ!", "hi": "देखो, ऊपर ड्रोन मंडरा रहा है!" },
+    { "id": "e_bant_1", "speaker": "enemy", "actor": "enemy_m", "mood": "excited", "text": "Found you, biker! Nowhere to hide on this highway." },
+    { "id": "e_bant_2", "speaker": "enemy", "actor": "enemy_f", "mood": "normal", "text": "Locking on. Let's see how fast that little bike really is." },
+    { "id": "e_drone_1", "speaker": "enemy", "actor": "enemy_m", "mood": "urgent", "text": "Hey! You just wrecked my scout unit!" },
+    { "id": "e_drone_2", "speaker": "enemy", "actor": "enemy_f", "mood": "urgent", "text": "Signal lost! Deploying backup." },
+    { "id": "e_zap_1", "speaker": "enemy", "actor": "enemy_m", "mood": "excited", "text": "Direct hit! Bet that woke you up." },
+    { "id": "e_zap_2", "speaker": "enemy", "actor": "enemy_f", "mood": "normal", "text": "Shield's dropping, rider. Slow down." }
   ],
   "exchanges": {
     "start": [
-      { "id": "ex_start_1", "lines": ["r_start_1", "e_start_1"] },
-      { "id": "ex_start_2", "lines": ["e_start_2", "r_argue_1", "e_laugh_2"] },
-      { "id": "ex_start_3", "lines": ["r_start_2", "e_argue_2"] }
+      { "id": "ex_start_1", "lines": ["c_start_1", "r_start_2"] },
+      { "id": "ex_start_2", "lines": ["r_start_1"] },
+      { "id": "ex_start_3", "lines": ["c_start_2", "r_start_4"] },
+      { "id": "ex_start_4", "lines": ["r_start_3"] }
+    ],
+    "collision_warn": [
+      { "id": "ex_warn_1", "lines": ["r_warn_1"] },
+      { "id": "ex_warn_2", "lines": ["r_warn_2"] },
+      { "id": "ex_warn_3", "lines": ["r_warn_3"] },
+      { "id": "ex_warn_4", "lines": ["r_warn_4"] }
+    ],
+    "dodge_relief": [
+      { "id": "ex_rel_1", "lines": ["r_rel_1"] },
+      { "id": "ex_rel_2", "lines": ["r_rel_2"] },
+      { "id": "ex_rel_3", "lines": ["r_rel_3"] },
+      { "id": "ex_rel_4", "lines": ["r_rel_4"] }
+    ],
+    "hit": [
+      { "id": "ex_hit_1", "lines": ["r_hit_1"] },
+      { "id": "ex_hit_2", "lines": ["r_hit_2"] },
+      { "id": "ex_hit_3", "lines": ["r_hit_3"] },
+      { "id": "ex_hit_4", "lines": ["r_hit_4"] }
+    ],
+    "recovery": [
+      { "id": "ex_rec_1", "lines": ["r_rec_1"] },
+      { "id": "ex_rec_2", "lines": ["r_rec_2"] },
+      { "id": "ex_rec_3", "lines": ["r_rec_3"] }
+    ],
+    "crash": [
+      { "id": "ex_crash_1", "lines": ["r_crash_1"] },
+      { "id": "ex_crash_2", "lines": ["r_crash_2"] },
+      { "id": "ex_crash_3", "lines": ["r_crash_3"] }
+    ],
+    "zap": [
+      { "id": "ex_zap_1", "lines": ["r_zap_1"] },
+      { "id": "ex_zap_2", "lines": ["e_zap_1", "r_zap_2"] },
+      { "id": "ex_zap_3", "lines": ["e_zap_2", "r_zap_3"] }
+    ],
+    "jump": [
+      { "id": "ex_jump_1", "lines": ["r_jump_1"] },
+      { "id": "ex_jump_2", "lines": ["r_jump_2"] },
+      { "id": "ex_jump_3", "lines": ["r_jump_3"] },
+      { "id": "ex_jump_4", "lines": ["r_jump_4"] }
+    ],
+    "airborne": [
+      { "id": "ex_air_1", "lines": ["r_air_1"] },
+      { "id": "ex_air_2", "lines": ["r_air_2"] },
+      { "id": "ex_air_3", "lines": ["r_air_3"] }
+    ],
+    "landing": [
+      { "id": "ex_land_1", "lines": ["r_land_1"] },
+      { "id": "ex_land_2", "lines": ["r_land_2"] },
+      { "id": "ex_land_3", "lines": ["r_land_3"] }
+    ],
+    "stunt": [
+      { "id": "ex_stunt_1", "lines": ["r_stunt_1"] },
+      { "id": "ex_stunt_2", "lines": ["r_stunt_2"] },
+      { "id": "ex_stunt_3", "lines": ["r_stunt_3"] }
+    ],
+    "near_miss": [
+      { "id": "ex_near_1", "lines": ["r_near_1"] },
+      { "id": "ex_near_2", "lines": ["r_near_2"] },
+      { "id": "ex_near_3", "lines": ["r_near_3"] },
+      { "id": "ex_near_4", "lines": ["r_near_4"] }
+    ],
+    "powerup": [
+      { "id": "ex_pow_1", "lines": ["r_pow_1"] },
+      { "id": "ex_pow_2", "lines": ["r_pow_2"] },
+      { "id": "ex_pow_3", "lines": ["r_pow_3"] }
+    ],
+    "mega_powerup": [
+      { "id": "ex_mega_1", "lines": ["r_mega_1"] },
+      { "id": "ex_mega_2", "lines": ["r_mega_2"] },
+      { "id": "ex_mega_3", "lines": ["r_mega_3"] }
+    ],
+    "checkpoint_dance": [
+      { "id": "ex_dance_1", "lines": ["r_dance_1"] },
+      { "id": "ex_dance_2", "lines": ["r_dance_2"] },
+      { "id": "ex_dance_3", "lines": ["r_dance_3"] }
+    ],
+    "level_up": [
+      { "id": "ex_lvl_1", "lines": ["r_lvl_1"] },
+      { "id": "ex_lvl_2", "lines": ["r_lvl_2"] },
+      { "id": "ex_lvl_3", "lines": ["r_lvl_3"] }
+    ],
+    "overtake": [
+      { "id": "ex_over_1", "lines": ["r_over_1"] },
+      { "id": "ex_over_2", "lines": ["r_over_2"] },
+      { "id": "ex_over_3", "lines": ["r_over_3"] }
+    ],
+    "combo_streak": [
+      { "id": "ex_combo_1", "lines": ["r_combo_1"] },
+      { "id": "ex_combo_2", "lines": ["r_combo_2"] },
+      { "id": "ex_combo_3", "lines": ["r_combo_3"] }
     ],
     "vehicle_down": [
-      { "id": "ex_veh_1", "lines": ["r_veh_1", "e_veh_1"] },
-      { "id": "ex_veh_2", "lines": ["r_veh_2", "e_veh_2"] },
-      { "id": "ex_veh_3", "lines": ["r_veh_3", "e_veh_3"] },
-      { "id": "ex_veh_4", "lines": ["r_veh_1", "e_drone_3"] }
+      { "id": "ex_veh_1", "lines": ["r_veh_1"] },
+      { "id": "ex_veh_2", "lines": ["r_veh_2"] }
     ],
     "drone_down": [
       { "id": "ex_drone_1", "lines": ["r_drone_1", "e_drone_1"] },
       { "id": "ex_drone_2", "lines": ["r_drone_2", "e_drone_2"] },
-      { "id": "ex_drone_3", "lines": ["r_drone_3", "e_drone_3"] },
-      { "id": "ex_drone_4", "lines": ["e_drone_1", "r_argue_4"] }
-    ],
-    "zap": [
-      { "id": "ex_zap_1", "lines": ["e_zap_1", "r_zap_1", "e_laugh_2"] },
-      { "id": "ex_zap_2", "lines": ["e_zap_2", "r_zap_2", "e_laugh_1"] },
-      { "id": "ex_zap_3", "lines": ["e_zap_1", "r_zap_3"] }
-    ],
-    "hit": [
-      { "id": "ex_hit_1", "lines": ["r_hit_1", "e_hit_1"] },
-      { "id": "ex_hit_2", "lines": ["r_hit_2", "e_hit_2"] },
-      { "id": "ex_hit_3", "lines": ["r_hit_3", "e_laugh_2"] }
-    ],
-    "near_miss": [
-      { "id": "ex_ped_1", "lines": ["r_near_1", "e_ped_1"] },
-      { "id": "ex_ped_2", "lines": ["r_near_2", "e_ped_1"] }
-    ],
-    "jump": [
-      { "id": "ex_jump_1", "lines": ["r_jump_1", "e_jump_1"] },
-      { "id": "ex_jump_2", "lines": ["r_jump_2", "e_jump_2"] }
-    ],
-    "powerup": [
-      { "id": "ex_pow_1", "lines": ["r_pow_1", "e_over_2"] },
-      { "id": "ex_pow_2", "lines": ["r_pow_2", "e_pow_1"] },
-      { "id": "ex_pow_3", "lines": ["r_pow_3", "e_laugh_1"] }
-    ],
-    "overtake": [
-      { "id": "ex_over_1", "lines": ["r_over_1", "e_over_1"] },
-      { "id": "ex_over_2", "lines": ["r_over_2", "e_over_2"] }
+      { "id": "ex_drone_3", "lines": ["r_drone_3"] }
     ],
     "low_health": [
-      { "id": "ex_low_1", "lines": ["e_low_1"] }
+      { "id": "ex_low_1", "lines": ["r_low_1"] },
+      { "id": "ex_low_2", "lines": ["r_low_2"] }
     ],
-    "ambient": [
-      { "id": "ex_amb_1", "lines": ["r_argue_1", "e_argue_1", "r_argue_2"] },
-      { "id": "ex_amb_2", "lines": ["r_argue_3", "e_argue_5", "r_argue_4"] },
-      { "id": "ex_amb_3", "lines": ["r_argue_5", "e_argue_9", "r_argue_6"] },
-      { "id": "ex_amb_4", "lines": ["e_argue_4", "r_argue_7", "e_argue_3"] },
-      { "id": "ex_amb_5", "lines": ["e_laugh_2", "r_argue_7", "e_argue_7"] },
-      { "id": "ex_amb_6", "lines": ["r_argue_9", "e_argue_8", "r_argue_8"] },
-      { "id": "ex_amb_7", "lines": ["e_argue_6", "r_argue_8", "e_laugh_1"] }
+    "speed_150": [
+      { "id": "ex_spd150_1", "lines": ["r_spd150_1"] },
+      { "id": "ex_spd150_2", "lines": ["r_spd150_2"] }
+    ],
+    "speed_200": [
+      { "id": "ex_spd200_1", "lines": ["r_spd200_1"] },
+      { "id": "ex_spd200_2", "lines": ["r_spd200_2"] }
+    ],
+    "speed_250": [
+      { "id": "ex_spd250_1", "lines": ["r_spd250_1"] }
+    ],
+    "ctx_rain": [
+      { "id": "ex_rain_1", "lines": ["c_rain_1", "r_rain_1"] },
+      { "id": "ex_rain_2", "lines": ["r_rain_2"] }
+    ],
+    "ctx_snow": [
+      { "id": "ex_snow_1", "lines": ["c_snow_1", "r_snow_1"] }
+    ],
+    "ctx_night": [
+      { "id": "ex_night_1", "lines": ["c_night_1", "r_night_1"] }
+    ],
+    "ctx_wrong_way": [
+      { "id": "ex_ww_1", "lines": ["r_ww_1", "c_ww_1"] }
+    ],
+    "ctx_heavy_traffic": [
+      { "id": "ex_traf_1", "lines": ["c_traf_1", "r_traf_1"] },
+      { "id": "ex_traf_2", "lines": ["r_traf_2"] }
+    ],
+    "ctx_calm": [
+      { "id": "ex_calm_1", "lines": ["c_calm_1", "r_calm_1"] },
+      { "id": "ex_calm_2", "lines": ["c_calm_2", "r_calm_2"] },
+      { "id": "ex_calm_3", "lines": ["r_calm_3"] }
+    ],
+    "drone_banter": [
+      { "id": "ex_dbant_1", "lines": ["r_dbant_1", "e_bant_1"] },
+      { "id": "ex_dbant_2", "lines": ["e_bant_2", "r_dbant_1"] }
     ]
   }
 }

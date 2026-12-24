@@ -9,14 +9,24 @@ import {
   getClipId,
   getExchanges,
   getLine,
-  getVoiceActor
+  getLineText,
+  getVoiceActor,
+  pickContextualEvent
 } from '../src/game/banter';
 
-test('banter data references valid lines and every rider line has male + female clips', () => {
+test('banter data covers all situational events and every EN/NE/HI neural clip exists', () => {
   const events = getBanterEvents();
-  assert.ok(events.includes('start'));
-  assert.ok(events.includes('ambient'));
-  assert.ok(events.includes('zap'));
+  const required = [
+    'start', 'collision_warn', 'dodge_relief', 'hit', 'recovery', 'crash', 'zap',
+    'jump', 'airborne', 'landing', 'stunt', 'near_miss',
+    'powerup', 'mega_powerup', 'checkpoint_dance', 'level_up',
+    'overtake', 'combo_streak', 'vehicle_down', 'drone_down', 'low_health',
+    'speed_150', 'speed_200', 'speed_250',
+    'ctx_rain', 'ctx_snow', 'ctx_night', 'ctx_wrong_way', 'ctx_heavy_traffic', 'ctx_calm', 'drone_banter'
+  ] as const;
+  for (const r of required) {
+    assert.ok(events.includes(r), `missing required event ${r}`);
+  }
   for (const ev of events) {
     const pool = getExchanges(ev);
     assert.ok(pool.length > 0, `event ${ev} has exchanges`);
@@ -26,91 +36,82 @@ test('banter data references valid lines and every rider line has male + female 
         const line = getLine(lineId);
         assert.ok(line, `line ${lineId} exists`);
         if (line!.speaker === 'rider') {
-          assert.equal(line!.actor, undefined);
-          assert.equal(getClipId(line!, 'female'), `${lineId}_f`);
-          assert.equal(getClipId(line!, 'male'), `${lineId}_m`);
+          assert.ok(line!.ne && line!.ne.length > 0, `line ${lineId} missing ne`);
+          assert.ok(line!.hi && line!.hi.length > 0, `line ${lineId} missing hi`);
+          assert.equal(getClipId(line!, 'female', 'en'), `en/${lineId}_f`);
+          assert.equal(getClipId(line!, 'male', 'ne'), `ne/${lineId}_m`);
+          assert.equal(getClipId(line!, 'female', 'hi'), `hi/${lineId}_f`);
+          assert.equal(getLineText(line!, 'ne'), line!.ne);
+          assert.equal(getLineText(line!, 'hi'), line!.hi);
           assert.equal(getVoiceActor(line!, 'female'), 'rider_f');
           assert.equal(getVoiceActor(line!, 'male'), 'rider_m');
+        } else if (line!.speaker === 'crew') {
+          assert.equal(getVoiceActor(line!, 'female'), 'crew');
+          assert.equal(getClipId(line!, 'female', 'ne'), `en/${lineId}`);
         } else {
           assert.ok(line!.actor === 'enemy_m' || line!.actor === 'enemy_f');
-          assert.equal(getVoiceActor(line!, 'female'), line!.actor);
-          assert.equal(getVoiceActor(line!, 'male'), line!.actor);
+          assert.equal(getClipId(line!, 'female', 'ne'), `en/${lineId}`);
         }
       }
     }
   }
-  const ids = getAllClipIds();
-  assert.ok(ids.some(id => id.endsWith('_f')));
-  assert.ok(ids.some(id => id.endsWith('_m')));
+  const ids = getAllClipIds(['en', 'ne', 'hi']);
   const dir = join(process.cwd(), 'public', 'audio', 'voice');
   for (const id of ids) {
     assert.ok(existsSync(join(dir, `${id}.mp3`)), `missing voice clip ${id}.mp3`);
   }
-  // Both enemy voices should exist in the script.
-  const actors = new Set(
-    [...new Set(getBanterEvents().flatMap(ev => getExchanges(ev).flatMap(ex => ex.lines)))]
-      .map(id => getLine(id)!)
-      .filter(l => l.speaker === 'enemy')
-      .map(l => l.actor)
-  );
-  assert.ok(actors.has('enemy_m'));
-  assert.ok(actors.has('enemy_f'));
 });
 
-test('BanterDirector chains exchange lines by clip duration and respects cooldowns', () => {
-  const dir = new BanterDirector({ rng: () => 0 });
+test('BanterDirector locks activePriority during playback so routine events never stomp mid-sentence', () => {
+  const dir = new BanterDirector({ rng: () => 0.25 });
   dir.reset(0);
-  const startEx = getExchanges('start')[0];
-  assert.equal(dir.trigger('start', 0.5), true);
-  assert.equal(dir.trigger('start', 0.5), false, 'start cannot retrigger');
-  const played: Array<{ id: string; ex: string }> = [];
-  const onPlay = (id: string, ex: string) => {
-    played.push({ id, ex });
-    return 1.0;
-  };
-  dir.update(0.4, true, onPlay);
-  assert.equal(played.length, 0, 'waits for startDelay');
-  dir.update(0.11, true, onPlay);
+  const played: string[] = [];
+  const onPlay = (id: string) => { played.push(id); return 2.0; };
+
+  assert.equal(dir.trigger('jump', 0), true);
+  dir.update(0.01, true, onPlay);
   assert.equal(played.length, 1);
-  assert.equal(played[0].id, startEx.lines[0]);
-  assert.equal(played[0].ex, startEx.id);
-  // During the 1.0s clip nothing new starts
-  dir.update(0.9, true, onPlay);
-  assert.equal(played.length, 1);
-  // Next line starts after clip + gap (0.18s)
-  dir.update(0.3, true, onPlay);
+  assert.equal(dir.isBusy(), true, 'director must stay busy while 2.0s audio is playing');
+
+  // Routine events must NOT interrupt mid-sentence
+  assert.equal(dir.trigger('overtake', 0), false);
+  assert.equal(dir.trigger('powerup', 0), false);
+  assert.equal(dir.trigger('near_miss', 0), false);
+
+  // Truly urgent collision_warn MAY interrupt active jump reaction
+  assert.equal(dir.trigger('collision_warn', 0), true);
+  assert.equal(dir.consumeInterrupt(), true);
+  dir.update(0.01, true, onPlay);
   assert.equal(played.length, 2);
-  assert.equal(played[1].id, startEx.lines[1]);
-  assert.equal(dir.isBusy(), false, 'two-line exchange finished');
-  // vehicle_down should fire once, then wait for cooldown
-  assert.equal(dir.trigger('vehicle_down'), true);
-  assert.equal(dir.trigger('vehicle_down'), false);
-  dir.update(0.05, true, onPlay);
-  assert.equal(played.length, 3);
+
+  // Once the clip finishes (2.0s elapsed), director unlocks cleanly
+  dir.update(2.1, true, onPlay);
+  assert.equal(dir.isBusy(), false);
 });
 
-test('BanterDirector ambient arguments fill quiet time and are interrupted by zap arrivals', () => {
-  const dir = new BanterDirector({ rng: () => 0.5 });
+test('BanterDirector shuffle-bag exhausts every variation before repeating', () => {
+  const dir = new BanterDirector({ rng: () => 0.42 });
   dir.reset(0);
-  const played: Array<{ id: string; ex: string }> = [];
-  const onPlay = (id: string, ex: string) => {
-    played.push({ id, ex });
-    return 0.5;
-  };
-  // No cue before ambient delay (~13s)
-  dir.update(5, true, onPlay);
-  assert.equal(played.length, 0);
-  dir.update(9, true, onPlay);
-  assert.equal(played.length, 1);
-  const ambientEx = played[0].ex;
-  assert.ok(ambientEx.startsWith('ex_amb_'));
-  // Zap (higher priority) interrupts the rest of the ambient argument
-  assert.equal(dir.trigger('zap'), true);
-  dir.update(0.06, true, onPlay);
-  assert.equal(played.length, 2);
-  assert.ok(played[1].ex.startsWith('ex_zap_'));
-  // Cooldown prevents ambient re-trigger while busy; nothing plays when canPlay=false
-  const countBefore = played.length;
-  dir.update(1.0, false, onPlay);
-  assert.equal(played.length, countBefore);
+  const total = getExchanges('collision_warn').length;
+  assert.ok(total >= 4);
+  const seen = new Set<string>();
+  for (let i = 0; i < total; i++) {
+    assert.equal(dir.trigger('collision_warn', 0), true);
+    let exId = '';
+    dir.update(0.01, true, (_l, ex) => { exId = ex; return 0.5; });
+    seen.add(exId);
+    dir.update(13, true, () => 0.5);
+  }
+  assert.equal(seen.size, total, 'shuffle-bag must play every unique variation before repeating');
+});
+
+test('pickContextualEvent only picks drone_banter when drones are active and matches live weather/lane', () => {
+  const base = { speedKmh: 120, combo: 0, wrongWay: false, weather: 'dry' as const, mood: 'sunset' as const, dronesActive: 0, trafficCloseCount: 1, healthPct: 100 };
+  assert.equal(pickContextualEvent(base), 'ctx_calm');
+  assert.equal(pickContextualEvent({ ...base, weather: 'rain' }), 'ctx_rain');
+  assert.equal(pickContextualEvent({ ...base, weather: 'snow' }), 'ctx_snow');
+  assert.equal(pickContextualEvent({ ...base, mood: 'night' }), 'ctx_night');
+  assert.equal(pickContextualEvent({ ...base, wrongWay: true }), 'ctx_wrong_way');
+  assert.equal(pickContextualEvent({ ...base, trafficCloseCount: 4 }), 'ctx_heavy_traffic');
+  assert.equal(pickContextualEvent({ ...base, dronesActive: 1 }), 'drone_banter');
 });

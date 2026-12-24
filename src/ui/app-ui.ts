@@ -34,6 +34,7 @@ export interface UiActions {
   onRestartRace: () => void;
   onTogglePause: () => void;
   onCycleCamera: () => CameraMode;
+  onSkipCheckpoint?: () => void;
   onSaveChanged: (save: PlayerSave) => void;
   onSettingsChanged: () => void;
   onTouch: (
@@ -195,7 +196,12 @@ export class AppUI {
           banterEl.classList.add('pop');
         }
         this.lastBanterSeq = snap.banterSeq;
-        if (this.hudEls.banterSpeaker) this.hudEls.banterSpeaker.textContent = t(snap.banterSpeaker === 'enemy' ? 'banterEnemy' : 'banterRider', lang);
+        if (this.hudEls.banterSpeaker) {
+          this.hudEls.banterSpeaker.textContent =
+            snap.banterSpeaker === 'enemy' ? t('banterEnemy', lang)
+              : snap.banterSpeaker === 'crew' ? (lang === 'ne' ? 'रेडियो' : 'CREW')
+                : t('banterRider', lang);
+        }
         if (this.hudEls.banterText) this.hudEls.banterText.textContent = snap.banterText;
         banterEl.style.display = 'flex';
       } else {
@@ -246,10 +252,8 @@ export class AppUI {
       }
       if (this.hudEls.lockLabel) {
         if (snap.lockActive && snap.lockName) {
-          const variantKey = snap.lockVariant ? (`drone.${snap.lockVariant}` as I18nKey) : '';
-          const variantLabel = variantKey ? t(variantKey, lang) : '';
           const phaseLabel = snap.lockPhase ? ` (${snap.lockPhase})` : '';
-          this.hudEls.lockLabel.textContent = `LOCK · ${snap.lockName}${variantLabel}${phaseLabel}`;
+          this.hudEls.lockLabel.textContent = `LOCK · ${snap.lockName}${phaseLabel}`;
         } else {
           this.hudEls.lockLabel.textContent = snap.lockActive ? 'LOCK · —' : '';
         }
@@ -259,6 +263,16 @@ export class AppUI {
       this.hudEls.damage.style.opacity = Math.max(0, Math.min(0.85, snap.damageFlash * 0.85)).toFixed(2);
     }
     if (this.hudEls.pillPed) this.hudEls.pillPed.style.display = snap.pedAlert ? 'inline-flex' : 'none';
+    if (this.hudEls.checkpointBanner) {
+      if (snap.checkpointActive) {
+        this.hudEls.checkpointBanner.style.display = 'flex';
+        if (this.hudEls.checkpointText) {
+          this.hudEls.checkpointText.textContent = `${t('checkpointRank', lang)} ${snap.checkpointRank} · +${snap.checkpointBonusSec}s · ${t('megaPower', lang)}`;
+        }
+      } else {
+        this.hudEls.checkpointBanner.style.display = 'none';
+      }
+    }
   }
 
   private totalStars(): number {
@@ -285,6 +299,7 @@ export class AppUI {
           <button data-action="open-settings">${t('settings', lang)}</button>
         </nav>
         <div class="topbar-right">
+          <span class="pill num" style="color:var(--color-info)">${t('riderLevel', lang)} ${this.save.riderLevel ?? 1}</span>
           <span class="pill pill-cash num">$${this.save.cash.toLocaleString()}</span>
           <span class="pill pill-star num">★ ${this.totalStars()}/${MISSIONS.length * 3}</span>
           <button data-action="toggle-lang" aria-label="Toggle language">${lang === 'en' ? 'ने' : 'EN'}</button>
@@ -552,6 +567,10 @@ export class AppUI {
         </div>
       </div>
       <div class="hud-center-callout tone-amber" id="hud-callout"></div>
+      <div class="hud-checkpoint-banner interactive" id="hud-checkpoint-banner" data-action="skip-checkpoint" style="display:none">
+        <span class="ck-rank" id="hud-checkpoint-text">RANK S · +15s · MEGA POWER!</span>
+        <span class="ck-skip">${t('skipHint', lang)}</span>
+      </div>
       <div class="hud-banter" id="hud-banter" style="display:none" aria-live="polite">
         <span class="banter-speaker" id="hud-banter-speaker"></span>
         <span class="banter-text" id="hud-banter-text"></span>
@@ -704,6 +723,16 @@ export class AppUI {
           <div class="setting-row"><span>Master Volume (${Math.round(s.masterVolume * 100)}%)</span><input id="set-vol" type="range" min="0" max="1" step="0.05" value="${s.masterVolume}" /></div>
           <div class="setting-row"><span>Engine Volume (${Math.round(s.engineVolume * 100)}%)</span><input id="set-eng" type="range" min="0" max="1" step="0.05" value="${s.engineVolume}" /></div>
           <div class="setting-row"><span>${t('musicVolume', lang)} (${Math.round(s.musicVolume * 100)}%)</span><input id="set-music" type="range" min="0" max="1" step="0.05" value="${s.musicVolume}" /></div>
+          <div class="setting-row"><span>${t('sfxVolume', lang)} (${Math.round(s.sfxVolume * 100)}%)</span><input id="set-sfx-vol" type="range" min="0" max="1" step="0.05" value="${s.sfxVolume}" /></div>
+          <div class="setting-row"><span>${t('voiceEnabled', lang)}</span><input id="set-voice-en" type="checkbox" ${s.voiceEnabled !== false ? 'checked' : ''} /></div>
+          <div class="setting-row"><span>${t('voiceVolume', lang)} (${Math.round((s.voiceVolume ?? 0.9) * 100)}%)</span><input id="set-voice-vol" type="range" min="0" max="1" step="0.05" value="${s.voiceVolume ?? 0.9}" /></div>
+          <div class="setting-row"><span>${t('voiceLang', lang)}</span>
+            <select id="set-voice-lang">
+              <option value="en" ${(s.voiceLang ?? 'en') === 'en' ? 'selected' : ''}>English</option>
+              <option value="ne" ${s.voiceLang === 'ne' ? 'selected' : ''}>नेपाली (Nepali)</option>
+              <option value="hi" ${s.voiceLang === 'hi' ? 'selected' : ''}>हिन्दी (Hindi)</option>
+            </select>
+          </div>
           <div class="setting-row"><span>${t('riderVoice', lang)}</span>
             <select id="set-voice">
               <option value="female" ${s.riderVoice !== 'male' ? 'selected' : ''}>${t('voiceFemale', lang)}</option>
@@ -794,7 +823,9 @@ export class AppUI {
         air: this.root.querySelector('#hud-air'),
         reticle: this.root.querySelector('#hud-reticle'),
         lockLabel: this.root.querySelector('#hud-lock-label'),
-        damage: this.root.querySelector('#hud-damage')
+        damage: this.root.querySelector('#hud-damage'),
+        checkpointBanner: this.root.querySelector('#hud-checkpoint-banner'),
+        checkpointText: this.root.querySelector('#hud-checkpoint-text')
       };
     }
 
@@ -1005,6 +1036,8 @@ export class AppUI {
         } else if (act === 'close-settings') {
           this.settingsOpen = false;
           this.render();
+        } else if (act === 'skip-checkpoint') {
+          this.actions.onSkipCheckpoint?.();
         } else if (act === 'export-save') {
           const blob = new Blob([exportSaveJson(this.save)], { type: 'application/json' });
           const a = document.createElement('a');
@@ -1092,6 +1125,12 @@ export class AppUI {
       bindRng('#set-eng', v => { this.save.settings.engineVolume = v; });
       bindRng('#set-music', v => { this.save.settings.musicVolume = v; });
       this.root.querySelector<HTMLInputElement>('#set-music')?.addEventListener('change', () => this.render());
+      bindRng('#set-sfx-vol', v => { this.save.settings.sfxVolume = v; });
+      this.root.querySelector<HTMLInputElement>('#set-sfx-vol')?.addEventListener('change', () => this.render());
+      bindChk('#set-voice-en', v => { this.save.settings.voiceEnabled = v; });
+      bindRng('#set-voice-vol', v => { this.save.settings.voiceVolume = v; });
+      this.root.querySelector<HTMLInputElement>('#set-voice-vol')?.addEventListener('change', () => this.render());
+      bindSel('#set-voice-lang', v => { this.save.settings.voiceLang = (v === 'ne' || v === 'hi' ? v : 'en'); });
       bindSel('#set-voice', v => { this.save.settings.riderVoice = v === 'male' ? 'male' : 'female'; });
       bindChk('#set-fps', v => { this.save.settings.showFps = v; });
       bindSel('#set-lang', v => {

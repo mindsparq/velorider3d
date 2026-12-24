@@ -10,6 +10,8 @@ export type SpeedUnit = 'kmh' | 'mph';
 export type Language = 'en' | 'ne';
 export type CameraMode = 'first' | 'third' | 'cinematic';
 export type RiderVoice = 'female' | 'male';
+export type VoiceLanguage = 'en' | 'ne' | 'hi';
+export type CheckpointRank = 'S' | 'A' | 'B';
 export type AppScreen = 'garage' | 'career' | 'modes' | 'race' | 'results';
 
 export interface StatTriple {
@@ -103,6 +105,9 @@ export interface UserSettings {
   sfxVolume: number; // 0 .. 1
   musicVolume: number; // 0 .. 1
   riderVoice: RiderVoice;
+  voiceEnabled: boolean;
+  voiceVolume: number; // 0 .. 1
+  voiceLang: VoiceLanguage;
   muted: boolean;
   lang: Language;
   showFps: boolean;
@@ -140,6 +145,8 @@ export interface PlayerSave {
   totalDistanceKm: number;
   bestRiotScore: number;
   blasterLevel: number; // 0 .. 5 fire intensity upgrade
+  riderLevel: number;
+  riderXp: number;
   settings: UserSettings;
   lastRaceConfig: RaceConfig;
 }

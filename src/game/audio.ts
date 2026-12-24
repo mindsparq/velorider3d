@@ -59,9 +59,11 @@ export class ProceduralAudio {
   private voiceLoading = new Set<string>();
   private voiceManifest: Record<string, number> = {};
   private voiceManifestStarted = false;
+  private lastPreloadKey = '';
   private activeVoiceSource: AudioBufferSourceNode | null = null;
   private activeVoiceNodes: AudioNode[] = [];
   private musicDuckUntil = 0;
+  private lastEngineVol = 0.7;
   private lastVoiceLog = '';
   private voiceCurve: Float32Array<ArrayBuffer> | null = null;
   // Diagnostics (also useful for QA harnesses)
@@ -226,26 +228,32 @@ export class ProceduralAudio {
     const now = this.ctx.currentTime;
     this.masterGain.gain.setTargetAtTime(settings.muted ? 0 : settings.masterVolume, now, 0.04);
     this.sfxGain.gain.setTargetAtTime(settings.sfxVolume, now, 0.04);
-    this.voiceGain?.gain.setTargetAtTime(Math.min(1.15, 0.35 + settings.sfxVolume * 0.85), now, 0.04);
+    const vOn = settings.voiceEnabled !== false;
+    const vVol = Number.isFinite(settings.voiceVolume) ? settings.voiceVolume : 0.9;
+    this.voiceGain?.gain.setTargetAtTime(vOn ? Math.min(1.25, vVol * 1.1) : 0, now, 0.04);
     this.refreshMusicGain(now);
+    const preloadKey = `${settings.voiceLang ?? 'en'}:${settings.riderVoice}`;
+    if (preloadKey !== this.lastPreloadKey && Object.keys(this.voiceManifest).length > 0) {
+      this.preloadActiveVoicePack(settings.voiceLang ?? 'en', settings.riderVoice);
+    }
   }
 
-  /** Music bus gain, ducked while a voice line is speaking. */
+  /** Music bus gain, smoothly ducked while a voice line is speaking. */
   private refreshMusicGain(now: number): void {
     if (!this.musicGain || !this.latestSettings) return;
-    const ducked = now < this.musicDuckUntil ? 0.34 : 1;
+    const ducked = now < this.musicDuckUntil ? 0.42 : 1;
     const target = this.latestSettings.musicVolume * 0.62 * ducked;
-    this.musicGain.gain.setTargetAtTime(target, now, 0.06);
+    this.musicGain.gain.setTargetAtTime(target, now, 0.07);
   }
 
   private duckMusicFor(durSec: number): void {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
-    this.musicDuckUntil = Math.max(this.musicDuckUntil, now + durSec + 0.15);
+    this.musicDuckUntil = Math.max(this.musicDuckUntil, now + durSec + 0.25);
     this.refreshMusicGain(now);
     window.setTimeout(() => {
       if (this.ctx) this.refreshMusicGain(this.ctx.currentTime);
-    }, (durSec + 0.25) * 1000);
+    }, (durSec + 0.35) * 1000);
   }
 
   // ---------------------------------------------------------------------------
@@ -399,7 +407,9 @@ export class ProceduralAudio {
     this.osc1.frequency.setTargetAtTime(f, now, 0.03);
     this.osc2.frequency.setTargetAtTime(f * ratio2[this.profile], now, 0.03);
     this.engFilter.frequency.setTargetAtTime(280 + rpmNorm * 1450 + throttle * 520 + nitro * 900, now, 0.04);
-    this.engineGain.gain.setTargetAtTime(engineVol * (0.09 + throttle * 0.12 + nitro * 0.05), now, 0.04);
+    this.lastEngineVol = engineVol;
+    const engDuck = now < this.musicDuckUntil ? 0.68 : 1;
+    this.engineGain.gain.setTargetAtTime(this.lastEngineVol * engDuck * (0.09 + throttle * 0.12 + nitro * 0.05), now, 0.05);
 
     const wNorm = Math.min(1, (speedMs * speedMs) / (75 * 75));
     this.windFilter.frequency.setTargetAtTime(260 + wNorm * 1150, now, 0.06);
@@ -702,20 +712,61 @@ export class ProceduralAudio {
     this.noiseHit(0.28, 3000, 1.0, 0.14, 0, 'highpass');
   }
 
+  /** Bright ascending celebratory arpeggio on Rider Level-Up. */
+  public playLevelUpFanfare(): void {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((hz, i) => {
+      this.tone(hz, hz * 1.01, 0.26, 'triangle', 0.14, 0, i * 0.065);
+      this.tone(hz * 2, hz * 2, 0.22, 'sine', 0.05, 0, i * 0.065);
+    });
+    this.noiseHit(0.22, 4200, 1.4, 0.06, 0, 'highpass', 0.26);
+  }
+
+  /** Energetic chord + sweep for Mega Power-Ups & Checkpoint Power Core grabs. */
+  public playMegaPowerup(): void {
+    this.tone(330, 880, 0.34, 'sawtooth', 0.09);
+    this.tone(440, 660, 0.22, 'triangle', 0.13, -0.25, 0.05);
+    this.tone(660, 990, 0.26, 'triangle', 0.13, 0.25, 0.12);
+    this.tone(880, 1320, 0.36, 'sine', 0.14, 0, 0.2);
+    this.noiseHit(0.28, 3200, 1.2, 0.08, 0, 'bandpass', 0.08);
+  }
+
   // ---------------------------------------------------------------------------
-  // Voiced banter playback (bundled MP3 clips, original synthesized speech)
+  // Voiced banter playback (bundled neural MP3 clips + custom drop-in overrides)
   // ---------------------------------------------------------------------------
 
   private voicePreset(actor: VoiceActor): {
-    pitch: number; gain: number; pan: number; lp: number; drive: number; echo: number;
+    pitch: number; gain: number; pan: number; lp: number; hp: number; drive: number; echo: number;
   } {
+    // Organic micro-pitch jitter keeps repeated human lines feeling fresh.
+    const jitter = 0.988 + Math.random() * 0.024;
     switch (actor) {
-      case 'rider_m': return { pitch: 0.97, gain: 1.06, pan: 0, lp: 0, drive: 0, echo: 0 };
-      case 'enemy_m': return { pitch: 0.74, gain: 1.14, pan: -0.3, lp: 3500, drive: 12, echo: 0.18 };
-      case 'enemy_f': return { pitch: 1.26, gain: 1.08, pan: 0.3, lp: 4400, drive: 10, echo: 0.15 };
+      case 'rider_m': return { pitch: jitter, gain: 1.06, pan: 0, lp: 0, hp: 90, drive: 0, echo: 0 };
+      case 'crew': return { pitch: 1.0, gain: 0.94, pan: 0.18, lp: 3400, hp: 360, drive: 2, echo: 0.04 };
+      case 'enemy_m': return { pitch: 0.96 * jitter, gain: 1.02, pan: -0.25, lp: 3800, hp: 220, drive: 4, echo: 0.1 };
+      case 'enemy_f': return { pitch: 1.02 * jitter, gain: 1.0, pan: 0.25, lp: 4200, hp: 260, drive: 4, echo: 0.1 };
       case 'rider_f':
-      default: return { pitch: 1.0, gain: 1.0, pan: 0, lp: 0, drive: 0, echo: 0 };
+      default: return { pitch: jitter, gain: 1.05, pan: 0, lp: 0, hp: 110, drive: 0, echo: 0 };
     }
+  }
+
+  private preloadActiveVoicePack(voiceLang: string, riderVoice: string): void {
+    const lang = voiceLang === 'ne' || voiceLang === 'hi' ? voiceLang : 'en';
+    const suffix = riderVoice === 'male' ? '_m' : '_f';
+    const key = `${lang}:${riderVoice}`;
+    this.lastPreloadKey = key;
+    const ids = Object.keys(this.voiceManifest).filter(id => {
+      if (id.startsWith(`${lang}/`) && id.endsWith(suffix)) return true;
+      if (id.startsWith('en/c_') || id.startsWith('en/e_')) return true;
+      return false;
+    }).filter(id => !this.voiceBuffers.has(id));
+    let cursor = 0;
+    const worker = (): void => {
+      if (cursor >= ids.length) return;
+      const id = ids[cursor++];
+      void this.loadVoiceBuffer(id).then(() => worker());
+    };
+    for (let i = 0; i < 4; i++) worker();
   }
 
   private loadVoiceManifest(): void {
@@ -728,16 +779,9 @@ export class ProceduralAudio {
         .then((m: Record<string, number>) => {
           if (!m || typeof m !== 'object') return;
           this.voiceManifest = m;
-          const ids = Object.keys(m);
-          let cursor = 0;
-          const worker = (): void => {
-            if (cursor >= ids.length) return;
-            const id = ids[cursor++];
-            void this.loadVoiceBuffer(id).then(() => worker());
-          };
-          // Decode in the background with a small concurrency cap so races start
-          // with the clips already in memory without stalling the UI.
-          for (let i = 0; i < 3; i++) worker();
+          const lang = this.latestSettings?.voiceLang ?? 'en';
+          const gender = this.latestSettings?.riderVoice ?? 'female';
+          this.preloadActiveVoicePack(lang, gender);
         })
         .catch(() => {
           // Voice clips are optional; visuals/captions still work without audio.
@@ -798,6 +842,9 @@ export class ProceduralAudio {
   public playVoice(clipId: string, actor: VoiceActor): number {
     const preset = this.voicePreset(actor);
     const fallbackDur = this.getVoiceDuration(clipId, actor);
+    if (this.latestSettings && this.latestSettings.voiceEnabled === false) {
+      return fallbackDur;
+    }
     this.lastVoiceClip = clipId;
     this.voicePlayCount++;
     if (!this.ctx || !this.voiceGain || !this.unlocked) {
@@ -823,6 +870,15 @@ export class ProceduralAudio {
 
     const nodes: AudioNode[] = [];
     let last: AudioNode = src;
+    if (preset.hp > 0) {
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = preset.hp;
+      hp.Q.value = 0.7;
+      last.connect(hp);
+      last = hp;
+      nodes.push(hp);
+    }
     if (preset.lp > 0) {
       const lp = this.ctx.createBiquadFilter();
       lp.type = 'lowpass';
