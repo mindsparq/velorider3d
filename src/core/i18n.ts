@@ -16,6 +16,7 @@ const EN = {
   select: 'Select',
   selected: 'Selected',
   upgrade: 'Upgrade',
+  upgrades: 'Upgrades',
   maxed: 'Maxed',
   paint: 'Paint',
   gloves: 'Rider Gloves',
@@ -105,7 +106,7 @@ const EN = {
 
 export type I18nKey = 
   | 'brand' | 'rideNow' | 'garage' | 'career' | 'modes' | 'settings' | 'power' | 'handling' | 'braking' | 'topSpeed' | 'zeroToHundred'
-  | 'buy' | 'select' | 'selected' | 'upgrade' | 'maxed' | 'paint' | 'gloves' | 'owned' | 'score' | 'cash'
+  | 'buy' | 'select' | 'selected' | 'upgrade' | 'upgrades' | 'maxed' | 'paint' | 'gloves' | 'owned' | 'score' | 'cash'
   | 'time' | 'distance' | 'gear' | 'hornHint' | 'wrongWay' | 'wheelie' | 'slipstream' | 'closeCall' | 'highSpeed'
   | 'draftSnap' | 'scrape' | 'paused' | 'resume' | 'restart' | 'backToGarage' | 'runComplete' | 'crashed' | 'timeUp'
   | 'rivalWon' | 'rideAgain' | 'nextMission' | 'startMode' | 'oneWay' | 'twoWay' | 'highway' | 'desert' | 'city'
@@ -134,6 +135,7 @@ const NE: Record<I18nKey, string> = {
   select: 'छान',
   selected: 'छानिएको',
   upgrade: 'अपग्रेड',
+  upgrades: 'अपग्रेडहरू',
   maxed: 'पूर्ण',
   paint: 'रंग (Paint)',
   gloves: 'ग्लोभ्स',

@@ -547,6 +547,16 @@ export class GameEngine {
     this.calloutSeq++;
   }
 
+  private updateGarageCameraFraming(aspect: number): void {
+    const safeAspect = Math.max(0.42, aspect);
+    const pull = safeAspect < 1.1 ? Math.min(1.85, 1.1 / safeAspect) : 1;
+    const lookY = safeAspect < 1.0 ? 0.62 : 0.93;
+    this.garageCamera.position.set(3.35 * pull, 1.98 * (0.85 + 0.15 * pull), 3.95 * pull);
+    this.garageCamera.lookAt(0, lookY, 0);
+    this.garageCamera.aspect = aspect;
+    this.garageCamera.updateProjectionMatrix();
+  }
+
   private handleResize = (): void => {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
@@ -557,8 +567,7 @@ export class GameEngine {
     this.renderer.domElement.style.height = `${h}px`;
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
-    this.garageCamera.aspect = w / Math.max(1, h);
-    this.garageCamera.updateProjectionMatrix();
+    this.updateGarageCameraFraming(w / Math.max(1, h));
   };
 
   private onKeyDown = (e: KeyboardEvent): void => {

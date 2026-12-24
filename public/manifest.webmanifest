@@ -1,0 +1,23 @@
+{
+  "name": "VeloRider 3D",
+  "short_name": "VeloRider 3D",
+  "description": "Clean-room 3D action motorcycle highway racer tuned for 60 FPS.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c111b",
+  "theme_color": "#0c111b",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

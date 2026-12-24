@@ -75,6 +75,7 @@ export class AppUI {
   private paused = false;
   private settingsOpen = false;
   private activeChapter: 1 | 2 | 3 | 4 | 5 = 1;
+  private garageDrawer: 'closed' | 'upgrades' | 'style' = 'closed';
   private lastTelemetry: RunTelemetry | null = null;
   private draftConfig: RaceConfig;
   private garageBrowseIdx = 0;
@@ -116,6 +117,7 @@ export class AppUI {
 
   public showScreen(screen: AppScreen): void {
     this.screen = screen;
+    if (screen !== 'garage') this.garageDrawer = 'closed';
     this.paused = false;
     this.render();
   }
@@ -274,7 +276,7 @@ export class AppUI {
   private renderTopBar(): string {
     const lang = this.save.settings.lang;
     return `
-      <header class="topbar interactive">
+      <header class="topbar interactive ${this.screen === 'garage' ? 'topbar-garage' : ''}">
         <div class="brand"><span class="brand-dot" aria-hidden="true"></span><span>${t('brand', lang)}</span></div>
         <nav class="nav-tabs" aria-label="Main navigation">
           <button data-nav="garage" class="${this.screen === 'garage' ? 'btn-active' : ''}">${t('garage', lang)}</button>
@@ -305,25 +307,26 @@ export class AppUI {
     const blasterLvl = Math.max(0, Math.min(BLASTER_MAX_LEVEL, Math.floor(this.save.blasterLevel ?? 0)));
     const blasterStats = getBlasterStats(blasterLvl);
     const blasterCost = getBlasterUpgradeCost(blasterLvl);
+    const topSpeedText = this.save.settings.speedUnit === 'mph' ? `${Math.round(topKmh * 0.621371)} mph` : `${topKmh} km/h`;
     const blasterRow = `
       <div class="stat-row">
         <div class="stat-head">
           <span>${t('fireIntensity', lang)} <span class="mono" style="color:var(--color-text-muted)">(${blasterLvl}/${BLASTER_MAX_LEVEL})</span></span>
-          <span class="mono">DMG ${blasterStats.damage} · ${blasterStats.rangeM}m · ${Math.round(1 / blasterStats.cooldownSec)}/s</span>
+          <span class="stat-right">
+            <span class="mono stat-val-sm">DMG ${blasterStats.damage} · ${blasterStats.rangeM}m · ${Math.round(1 / blasterStats.cooldownSec)}/s</span>
+            ${blasterCost !== null
+              ? `<button class="btn-upg" data-upgrade-blaster ${this.save.cash >= blasterCost ? '' : 'disabled'}>${t('upgrade', lang)} $${blasterCost}</button>`
+              : `<span class="mono" style="color:var(--color-success);font-size:0.74rem">${t('maxed', lang)}</span>`}
+          </span>
         </div>
         <div class="stat-track">
           <div class="stat-fill" style="width:${(blasterLvl / BLASTER_MAX_LEVEL) * 100}%"></div>
         </div>
-        <div style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <span class="hud-label" style="margin:0">${t('autoFire', lang)}</span>
-          ${blasterCost !== null
-            ? `<button style="padding:3px 10px;min-height:28px;font-size:0.78rem" data-upgrade-blaster ${this.save.cash >= blasterCost ? '' : 'disabled'}>${t('upgrade', lang)} ($${blasterCost})</button>`
-            : `<span class="mono" style="color:var(--color-success);font-size:0.8rem">${t('maxed', lang)}</span>`}
-        </div>
+        <div class="garage-sub-note">${t('autoFire', lang)}</div>
       </div>
     `;
 
-    const makeStatRow = (label: string, val: number, maxVal: number, lvlKey: 'powerLvl' | 'handlingLvl' | 'brakingLvl', statName: 'power' | 'handling' | 'braking') => {
+    const makeStatRow = (label: string, val: number, _maxVal: number, lvlKey: 'powerLvl' | 'handlingLvl' | 'brakingLvl', statName: 'power' | 'handling' | 'braking') => {
       const lvl = prog[lvlKey];
       const nextPreview = owned && lvl < 5 ? Math.round(((bike.max[statName] - bike.base[statName]) / 5)) : 0;
       const cost = getUpgradeCost(bike, lvl);
@@ -332,15 +335,17 @@ export class AppUI {
         <div class="stat-row">
           <div class="stat-head">
             <span>${label} <span class="mono" style="color:var(--color-text-muted)">(${lvl}/5)</span></span>
-            <span class="mono">${val} ${nextPreview ? `<span style="color:var(--color-success)">+${nextPreview}</span>` : ''}</span>
+            <span class="stat-right">
+              <span class="mono">${val}${nextPreview ? ` <span style="color:var(--color-success)">+${nextPreview}</span>` : ''}</span>
+              ${owned && lvl < 5
+                ? `<button class="btn-upg" data-upgrade="${statName}" data-bike="${bike.id}" ${canAfford ? '' : 'disabled'}>${t('upgrade', lang)} $${cost}</button>`
+                : owned ? `<span class="mono" style="color:var(--color-success);font-size:0.74rem">${t('maxed', lang)}</span>` : ''}
+            </span>
           </div>
           <div class="stat-track">
             <div class="stat-fill" style="width:${Math.min(100, val)}%"></div>
             ${nextPreview ? `<div class="stat-delta" style="left:${val}%;width:${Math.min(100 - val, nextPreview)}%"></div>` : ''}
           </div>
-          ${owned && lvl < 5 ? `<div style="margin-top:4px;text-align:right">
-            <button style="padding:3px 10px;min-height:28px;font-size:0.78rem" data-upgrade="${statName}" data-bike="${bike.id}" ${canAfford ? '' : 'disabled'}>${t('upgrade', lang)} ($${cost})</button>
-          </div>` : ''}
         </div>
       `;
     };
@@ -357,39 +362,59 @@ export class AppUI {
       return `<button class="swatch ${act ? 'active' : ''}" data-glove="${g.id}" style="background:${g.hex};border-color:${g.accent ?? g.hex}" title="${g.name}${has ? '' : ` ($${g.price})`}" aria-label="${g.name}"></button>`;
     }).join('');
 
+    const drawerHtml = this.garageDrawer === 'closed' ? '' : `
+      <section class="panel garage-drawer" aria-label="Bike customization">
+        <div class="garage-drawer-head">
+          <button class="drawer-tab ${this.garageDrawer === 'upgrades' ? 'btn-active' : ''}" data-drawer="upgrades">${t('upgrades', lang)}</button>
+          <button class="drawer-tab ${this.garageDrawer === 'style' ? 'btn-active' : ''}" data-drawer="style">${t('paint', lang)}</button>
+          <button class="drawer-close" data-drawer="closed" aria-label="Close">✕</button>
+        </div>
+        <div class="garage-drawer-body">
+          ${this.garageDrawer === 'upgrades' ? `
+            ${makeStatRow(t('power', lang), stats.power, bike.max.power, 'powerLvl', 'power')}
+            ${makeStatRow(t('handling', lang), stats.handling, bike.max.handling, 'handlingLvl', 'handling')}
+            ${makeStatRow(t('braking', lang), stats.braking, bike.max.braking, 'brakingLvl', 'braking')}
+            ${blasterRow}
+          ` : `
+            <div class="garage-label">${t('paint', lang)}</div>
+            <div class="swatch-grid">${paintSwatches}</div>
+            <div class="garage-label">${t('gloves', lang)}</div>
+            <div class="swatch-grid">${gloveSwatches}</div>
+          `}
+        </div>
+      </section>
+    `;
+
     return `
       ${this.renderTopBar()}
       <div class="garage-layout">
-        <section class="panel garage-left">
-          <div class="tier-badge">TIER ${bike.tier} · ${bike.styleLabel}</div>
-          <div class="carousel-row">
-            <button data-action="prev-bike" aria-label="Previous bike">‹</button>
-            <div style="flex:1;min-width:0">
-              <h1 class="bike-title">${bike.name}</h1>
-              <div class="bike-sub">${bike.perk}</div>
+        ${drawerHtml}
+        <section class="panel garage-dock">
+          <div class="dock-top">
+            <button class="dock-arrow" data-action="prev-bike" aria-label="Previous bike">‹</button>
+            <div class="dock-meta">
+              <div class="dock-title-row">
+                <h1 class="bike-title">${bike.name}</h1>
+                <span class="tier-badge">T${bike.tier} · ${bike.styleLabel}</span>
+              </div>
+              <div class="dock-specs-row">
+                <span class="spec-chip">${t('topSpeed', lang)} <span class="mono">${topSpeedText}</span></span>
+                <span class="spec-chip">${t('zeroToHundred', lang)} <span class="mono">${z100}s</span></span>
+                <span class="dock-perk">${bike.perk}</span>
+              </div>
             </div>
-            <button data-action="next-bike" aria-label="Next bike">›</button>
+            <button class="dock-arrow" data-action="next-bike" aria-label="Next bike">›</button>
           </div>
-          <div class="specs-strip">
-            <div class="spec-box"><div class="hud-label">${t('topSpeed', lang)}</div><div class="mono" style="font-weight:700">${this.save.settings.speedUnit === 'mph' ? `${Math.round(topKmh * 0.621371)} mph` : `${topKmh} km/h`}</div></div>
-            <div class="spec-box"><div class="hud-label">${t('zeroToHundred', lang)}</div><div class="mono" style="font-weight:700">${z100} s</div></div>
+          <div class="dock-actions">
+            ${owned
+              ? `<button class="dock-btn ${selected ? 'btn-active' : 'btn-primary'}" data-action="select-bike" data-bike="${bike.id}">${selected ? `✓ ${t('selected', lang)}` : t('select', lang)}</button>`
+              : `<button class="dock-btn btn-primary" data-action="buy-bike" data-bike="${bike.id}" ${this.save.cash >= bike.price ? '' : 'disabled'}>${t('buy', lang)} $${bike.price.toLocaleString()}</button>`
+            }
+            <button class="dock-btn ${this.garageDrawer === 'upgrades' ? 'btn-active' : ''}" data-drawer="upgrades">${t('upgrades', lang)}</button>
+            <button class="dock-btn ${this.garageDrawer === 'style' ? 'btn-active' : ''}" data-drawer="style">${t('paint', lang)}</button>
+            <button class="btn-primary dock-ride" data-action="quick-ride">${t('rideNow', lang)}</button>
           </div>
-          ${owned
-            ? `<button class="${selected ? 'btn-active' : 'btn-primary'}" style="width:100%" data-action="select-bike" data-bike="${bike.id}">${selected ? `✓ ${t('selected', lang)}` : t('select', lang)}</button>`
-            : `<button class="btn-primary" style="width:100%" data-action="buy-bike" data-bike="${bike.id}" ${this.save.cash >= bike.price ? '' : 'disabled'}>${t('buy', lang)} — $${bike.price.toLocaleString()}</button>`
-          }
           <div class="hint-bar">${t('controlsHint', lang)}</div>
-        </section>
-
-        <section class="panel garage-right">
-          ${makeStatRow(t('power', lang), stats.power, bike.max.power, 'powerLvl', 'power')}
-          ${makeStatRow(t('handling', lang), stats.handling, bike.max.handling, 'handlingLvl', 'handling')}
-          ${makeStatRow(t('braking', lang), stats.braking, bike.max.braking, 'brakingLvl', 'braking')}
-          ${blasterRow}
-          <div class="hud-label" style="margin-top:8px">${t('paint', lang)}</div>
-          <div class="swatch-grid">${paintSwatches}</div>
-          <div class="hud-label">${t('gloves', lang)}</div>
-          <div class="swatch-grid">${gloveSwatches}</div>
         </section>
       </div>
     `;
@@ -781,7 +806,16 @@ export class AppUI {
       btn.addEventListener('click', () => {
         const nav = btn.dataset.nav as AppScreen;
         this.screen = nav;
+        if (nav !== 'garage') this.garageDrawer = 'closed';
         if (nav === 'garage') this.actions.onEnterGarage();
+        this.render();
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-drawer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.drawer as 'closed' | 'upgrades' | 'style';
+        this.garageDrawer = target === 'closed' || this.garageDrawer === target ? 'closed' : target;
         this.render();
       });
     });
